@@ -282,6 +282,24 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Got
 
 .phonetips{display:none}@media(pointer:coarse),(max-width:700px){.phonetips{display:inline}.keytips{display:none}}@media(max-width:410px){.utility{gap:5px;right:3.5vw}.utility .pill{font-size:13px;padding:9px 7px}.utility .roundbtn{width:38px;height:38px}.brand{left:5.5vw}}@media(max-width:380px){.utility .pill{display:none}}@media(max-height:660px) and (orientation:portrait){.route{max-height:56dvh;padding:10px 14px}.route .hintline{display:none}.route .grid{margin:6px 0}.route .stop{height:36px}.route .level{min-height:34px}.route .btn.launch{min-height:40px}.route .ribbon{padding:3px 5px}}.pop{max-width:96vw}.sheet::backdrop{-webkit-backdrop-filter:blur(4px)}button{touch-action:manipulation}#controls button,#boostBtn{touch-action:none} #hud .fx{white-space:nowrap}
 .bluePortrait{border-radius:15px;object-fit:cover}.skin:first-child{font-size:16px}.closetBtn{white-space:nowrap}@media(max-width:540px) and (orientation:portrait){.closetBtn{font-size:14px;right:3.6vw;gap:4px;padding-inline:10px}}@media(max-width:350px){.closetBtn{font-size:13px;padding-inline:8px}.skin:first-child{font-size:14px}}
+#game canvas{touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.directPlay:not(.padVisible) #controls{display:none!important}
+.directPlay:not(.padVisible) #boostBtn{bottom:calc(18px + env(safe-area-inset-bottom,0px));right:max(16px,env(safe-area-inset-right));min-width:132px;min-height:46px}
+#pawFocus,#pawTip,#moveLabel{position:fixed;pointer-events:none;z-index:12;touch-action:none;-webkit-user-select:none}
+#pawFocus[hidden],#pawTip[hidden],#moveLabel[hidden]{display:none!important}
+#pawFocus{display:none;top:0;left:0;width:0;height:0;--pawx:58px;--pawy:80px}
+.directPlay #pawFocus{display:block}
+#pawFocus i{position:absolute;display:block;left:-8px;top:-8px;width:16px;height:16px;opacity:.88;filter:drop-shadow(0 1px 2px #08364b9c)}
+#pawFocus i:before{display:block;content:'';height:10px;width:10px;border:solid #fffef0;border-width:3.5px 3.5px 0 0;border-radius:2px;transform:rotate(-45deg)}
+#pawFocus .f{transform:translateY(calc(-1 * var(--pawy)))}#pawFocus .b{transform:translateY(var(--pawy)) rotate(180deg)}
+#pawFocus .l{transform:translateX(calc(-1 * var(--pawx))) rotate(-90deg)}#pawFocus .r{transform:translateX(var(--pawx)) rotate(90deg)}
+#pawFocus[data-dir=front] .f:before,#pawFocus[data-dir=back] .b:before,#pawFocus[data-dir=right] .r:before,#pawFocus[data-dir=left] .l:before{border-color:#ffdd52;width:15px;height:15px}
+#pawTip{bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:95vw;min-width:max-content;font-size:13px;font-weight:650;line-height:1.65;letter-spacing:-.025em;color:#f7fffb;border-radius:18px;text-align:center;padding:10px 18px;background:#103744e8;box-shadow:0 3px 10px #0f3f4b25}
+#pawTip b{color:#ffe17f;font-size:14px}#pawTip em{font-style:normal;color:#99f2d3}#moveLabel{bottom:calc(34px + env(safe-area-inset-bottom,0px));left:max(18px,env(safe-area-inset-left));border-radius:16px;background:#12394aea;border:1px solid #ffffff5c;color:#fff7db;font:18px var(--round);padding:8px 15px;box-shadow:0 3px 6px #0a2a3522}
+.directPlay .phonetips{display:inline}.directPlay .keytips{display:none}.touchHelp{padding:12px 14px;margin-bottom:12px;font-size:14px;font-weight:600;color:#21484e;line-height:1.65;background:#e2f5ee;border-radius:16px}.touchHelp strong{color:#087264}.touchHelp b{font-size:15px}.touchHelp span{display:block;margin-top:6px;font-size:12px;color:#4a636a}.directPlay .hintline .phonetips{font-size:clamp(10.5px,3.1vw,13px);line-height:1.5}.directPlay .hintline .phonetips strong{color:#087266}
+@media(orientation:landscape) and (max-height:530px){#pawTip{left:max(12px,env(safe-area-inset-left));transform:none;font-size:11px;padding:7px 10px;min-width:0;bottom:calc(6px + env(safe-area-inset-bottom,0px))}#pawTip b{font-size:12px}#moveLabel{font-size:15px;bottom:calc(13px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:360px){#pawTip{padding:8px 13px;font-size:12px}#moveLabel{padding:7px 11px;font-size:15px}}
+
 </style>
 </head>
 <body>
@@ -321,6 +339,8 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Got
 
 <button id="boostBtn" aria-label="파워 가속 발동">➤ 파워 가속 발동</button>
 
+<div id="pawFocus" aria-hidden="true" hidden><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
+<div id="moveLabel" hidden></div><div id="pawTip" hidden><b>고양이를 직접 터치하세요</b><br>↑ 전진 가속　↓ 후진　← → 이동<br><em>탭</em> 점프　·　<em>길게 누르기</em> 슬라이드</div>
 <div id="controls">
   <div class="dpad" role="group" aria-label="방향 조작 패드">
     <span class="dpadCenter" aria-hidden="true">◆</span>
@@ -1640,7 +1660,7 @@ function buildStage(idx){
     marker.position.set(wide?0:LANE_X[lane],0.045,z+4.4);
     marker.renderOrder=1;
     world.add(marker);
-    obstacles.push({obj:o,type:type,x:wide?0:LANE_X[lane],z:z,wide:!!wide,checked:false,hit:false,crossed:false});
+    obstacles.push({obj:o,marker:marker,type:type,x:wide?0:LANE_X[lane],z:z,wide:!!wide,checked:false,hit:false,crossed:false});
   }
   fishLine(1,-26,5);
   addObstacle("hurdle",1,-52,false); fishArc(1,-52);
@@ -1834,7 +1854,7 @@ function updateHUD(){
   boostBtn.classList.toggle("on",showBoost);
   if(showBoost) boostBtn.textContent="➤ 파워 가속 발동 ×"+G.boostCharges;
 }
-function resetCat(){
+function resetCat(){resetDrive();
   G.lane=1; G.catX=0; G.catY=0; G.catZ=6; G.vy=0; G.grounded=true;
   G.slideT=0; G.hearts=G.maxHearts; G.fish=0; G.passed=0; G.slow=1;
   G.invincible=0; G.shake=0; G.endT=0; G.hinted={}; G.squash=0;
@@ -1882,7 +1902,7 @@ function toTitle(){
 function starStr(n){
   var s=""; for(var i=0;i<3;i++) s+= i<n?"★":'<span class="off">★</span>'; return s;
 }
-var STORE='kitty.trails.3d:season2', canSave=true, data={best:{},coat:0,blueEdition:1,music:62,effects:80,motion:REDUCED,coach:true};
+var STORE='kitty.trails.3d:season2', canSave=true, data={best:{},coat:0,blueEdition:1,music:62,effects:80,motion:REDUCED,coach:true,pad:false};
 var styles=[['러시안블루',0,'#8092af','#536783','#a5b5c9','#ed3c37'],['우유',3,'#fff6dc','#e2b794','#fffef3','#ed4867'],['후추',8,'#596184','#333655','#e8edf0','#ffae21'],['모카',15,'#ac7257','#643d33','#fff0ce','#4ecbec'],['라일락',22,'#bc9dfa','#6744aa','#fff2fd','#eac224'],['달빛',30,'#243c6a','#efaf43','#e0f9ff','#f25249']];
 function starsAll(){return G.stars.reduce((a,b)=>a+b,0)}
 function storageLoad(){
@@ -1892,7 +1912,7 @@ function storageLoad(){
     if(['easy','normal','hard'].includes(d.diff))setDifficulty(d.diff);
     if(d.best&&typeof d.best==='object'&&!Array.isArray(d.best))data.best=d.best;
     for(let k of ['music','effects'])if(Number.isFinite(d[k]))data[k]=clamp(d[k],0,100);
-    for(let k of ['motion','coach'])if(typeof d[k]==='boolean')data[k]=d[k];
+    for(let k of ['motion','coach','pad'])if(typeof d[k]==='boolean')data[k]=d[k];
     if(d.blueEdition===1&&styles[d.coat|0]&&styles[d.coat|0][1]<=starsAll())data.coat=d.coat|0;
     muted=!!d.muted;
   }catch(_){canSave=false}
@@ -1912,12 +1932,13 @@ function wardrobe(){
  let total=starsAll();sheet('고양이 옷장',`<p class="soft">모은 별 ${total}개 · 별은 옷장을 열어도 그대로예요.<br>어떤 고양이든 달리는 속도와 힘은 같아요.</p><div class="skins">${styles.map((a,i)=>`<button class="skin ${data.coat===i?'sel':''}" data-skin="${i}" ${a[1]>total?'disabled':''}>${drawKitty(a)}${a[0]}<small>${a[1]>total?'별 '+a[1]+'개':i===data.coat?'선택 중':'선택 가능'}</small></button>`).join('')}</div><button class="btn" id="dressDone">준비 완료</button>`);
  pane.querySelectorAll('[data-skin]').forEach(b=>b.onclick=()=>{data.coat=Number(b.dataset.skin);applyCoat();SFX.select();store();$('kitname').textContent=styles[data.coat][0]+' · 옷장';wardrobe()});$('dressDone').onclick=()=>pane.close();
 }
-function settings(){sheet('게임 설정',`<div class="toggleRow"><b>전체 소리</b><button class="plain" id="allSound">${muted?'꺼짐':'켜짐'}</button></div>${[['music','배경음악'],['effects','효과음']].map(([key,label])=>`<label>${label}<input id="${key}" type="range" min="0" max="100" value="${data[key]}" aria-label="${label}"><output id="vol${key}">${data[key]}%</output></label>`).join('')}<hr><label>장애물 타이밍 안내<input id="coach" type="checkbox" ${data.coach?'checked':''}></label><label>흔들림과 화면 효과 줄이기<input id="motion" type="checkbox" ${REDUCED?'checked':''}></label><hr><p class="tiny soft">${canSave?'이 브라우저에 별, 최고 점수와 설정을 저장합니다.':'브라우저 저장소에 접근할 수 없어 이번 실행에서만 기록을 유지합니다.'}</p>`);
+function settings(){sheet('게임 설정',`<div class="toggleRow"><b>전체 소리</b><button class="plain" id="allSound">${muted?'꺼짐':'켜짐'}</button></div>${[['music','배경음악'],['effects','효과음']].map(([key,label])=>`<label>${label}<input id="${key}" type="range" min="0" max="100" value="${data[key]}" aria-label="${label}"><output id="vol${key}">${data[key]}%</output></label>`).join('')}<hr><label>휴대폰 보조 방향 패드<input id="padToggle" type="checkbox" ${data.pad?'checked':''}></label><label>장애물 타이밍 안내<input id="coach" type="checkbox" ${data.coach?'checked':''}></label><label>흔들림과 화면 효과 줄이기<input id="motion" type="checkbox" ${REDUCED?'checked':''}></label><hr><p class="tiny soft">${canSave?'이 브라우저에 별, 최고 점수와 설정을 저장합니다.':'브라우저 저장소에 접근할 수 없어 이번 실행에서만 기록을 유지합니다.'}</p>`);
  $('allSound').onclick=()=>{audio();setMuted(!muted);if(!muted)SFX.click()};
  for(let key of ['music','effects']){$(key).oninput=e=>{audio();data[key]=+e.target.value;$('vol'+key).textContent=data[key]+'%';SFX.setMix(data.music,data.effects);store()};$(key).onchange=()=>{if(key==='effects'&&!muted)tone(600,780,.14,'sine',.08)}}
+ $('padToggle').onchange=e=>{data.pad=e.target.checked;applyPad();store()};
  $('motion').onchange=e=>{REDUCED=data.motion=e.target.checked;document.body.classList.toggle('reduce',REDUCED);G.shake=0;store()};$('coach').onchange=e=>{data.coach=e.target.checked;store()};
 }
-function guide(){sheet('달리는 법',`<p>생선을 따라 달려 결승선을 지나면 다음 길이 열려요.</p><div class="howto"><div><span class="k">← →</span>높은 상자<br>옆으로 피하기</div><div><span class="k">↑ 점프</span>허들 · 물웅덩이<br>넘어가기</div><div><span class="k">↓ 슬라이드</span>현수막 아래<br>통과하기</div></div><ul><li><b>별 3개</b> · 완주, 하트 ${heartGoal()}개 이상, 생선 ${fishGoal()}마리 이상(55%)에 각각 별 하나를 받아요.</li><li><b>12콤보</b> · 2.8초 안에 다음 생선을 모아 한 판에 한 번 보호막을 얻어요. 이미 있다면 보너스 점수!</li><li><b>중간 지점</b> · 쉬움과 보통에서는 절반을 지나 실패하면 하트 2개로 한 번 이어달릴 수 있어요. 별은 받지만 최고 기록은 처음부터 완주할 때만 남아요.</li><li><b>아이템</b> · 가속은 모았다가 버튼 또는 Shift로 사용해요. 자석은 생선을 끌고, 방울은 충돌 한 번을 막아요. 하트는 체력 회복, 황금 생선은 기본 500점이에요.</li></ul><hr><div class="tiny soft">휴대폰 · 오른쪽 패드 또는 스와이프, 화면 탭은 점프<br>키보드 · 방향키 / WASD, 스페이스 점프, P 일시정지, M 소리, R 결과에서 재도전</div>`)}
+function guide(){sheet('달리는 법',`<p>생선을 따라 달려 결승선을 지나면 다음 길이 열려요.</p><div class="touchHelp"><b>고양이 위에서 시작하세요</b><br><strong>위로 끌기</strong> 전진 가속 · <strong>아래로 끌기</strong> 후진<br><strong>왼쪽 / 오른쪽 밀기</strong> 한 차선 이동<br><strong>짧게 탭</strong> 점프 · <strong>꾹 누르기</strong> 슬라이드<span>손을 떼면 다시 자동으로 달려요. 후진은 가장 멀리 간 곳에서 최대 15m까지예요. 같은 장애물과 생선은 한 번만 판정해요.</span></div><div class="howto"><div><span class="k">← →</span>높은 상자<br>옆으로 피하기</div><div><span class="k">↑ 점프</span>허들 · 물웅덩이<br>넘어가기</div><div><span class="k">↓ 슬라이드</span>현수막 아래<br>통과하기</div></div><ul><li><b>별 3개</b> · 완주, 하트 ${heartGoal()}개 이상, 생선 ${fishGoal()}마리 이상(55%)에 각각 별 하나를 받아요.</li><li><b>12콤보</b> · 2.8초 안에 다음 생선을 모아 한 판에 한 번 보호막을 얻어요. 이미 있다면 보너스 점수!</li><li><b>중간 지점</b> · 쉬움과 보통에서는 절반을 지나 실패하면 하트 2개로 한 번 이어달릴 수 있어요. 별은 받지만 최고 기록은 처음부터 완주할 때만 남아요.</li><li><b>아이템</b> · 가속은 모았다가 버튼 또는 Shift로 사용해요. 자석은 생선을 끌고, 방울은 충돌 한 번을 막아요. 하트는 체력 회복, 황금 생선은 기본 500점이에요.</li></ul><hr><div class="tiny soft">빈 곳을 위로 쓸면 점프, 아래로 쓸면 슬라이드해요.<br>오른쪽 방향 패드는 게임 설정에서 켤 수 있어요.<br>키보드 · 방향키 / WASD, 스페이스 점프, P 일시정지, M 소리, R 결과에서 재도전</div>`)}
 function heartGoal(){return Math.max(2,G.maxHearts-1)}function fishGoal(){return Math.ceil(G.totalFish*.55)}
 function soundUI(){let b=$('soundBtn');b.innerHTML=icon(muted?'mute':'sound');b.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');if($('allSound'))$('allSound').textContent=muted?'꺼짐':'켜짐';if($('titleMute')){$('titleMute').innerHTML=b.innerHTML;$('titleMute').setAttribute('aria-label',b.getAttribute('aria-label'))}}
 function titleLayout(){let r=$('route');if(!r)return;let box=r.getBoundingClientRect();document.documentElement.style.setProperty('--wardrobe-bottom',(innerHeight-box.top+12)+'px');}
@@ -1934,7 +1955,7 @@ function showTitle(){
   <div class="levels">${Object.keys(DIFFS).map(k=>`<button data-diff="${k}" aria-pressed="${k===G.diff}" class="level ${k===G.diff?'sel':''}">${DIFFS[k].label}</button>`).join('')}</div>
   <div class="meta"><span class="hp">${'♥'.repeat(diff.hearts)}</span> 속도 ×${diff.speed} · 점수 ×${diff.score} · ${G.diff==='hard'?'이어달리기 없음':'중간 지점 1회'}</div>
   <button class="btn launch" id="startBtn">${icon('go')} ${sel+1}단계 달리기</button>
-  <div class="hintline"><span class="keytips"><b>← →</b> 이동　<b>↑</b> 점프　<b>↓</b> 슬라이드　<b>Shift</b> 가속</span><span class="phonetips">오른쪽 패드 또는 스와이프 · 화면 탭으로 점프</span></div></section>`;
+  <div class="hintline"><span class="keytips"><b>← →</b> 이동　<b>↑</b> 점프　<b>↓</b> 슬라이드　<b>Shift</b> 가속</span><span class="phonetips"><strong>고양이 터치</strong> · ↑ 전진　↓ 후진　← → 이동<br>탭으로 점프 · 길게 눌러 슬라이드</span></div></section>`;
   $('help').onclick=guide;$('settings').onclick=settings;$('wardrobe').onclick=wardrobe;$('titleMute').onclick=()=>{audio();setMuted(!muted);if(!muted)SFX.click()};soundUI();
   card.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{G.stage=G.selected=+b.dataset.course;audio();SFX.select();buildStage(G.selected);resetCat();G.catZ=0;showTitle();store()});
   card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{setDifficulty(b.dataset.diff);audio();SFX.select();showTitle();store()});
@@ -2101,21 +2122,93 @@ window.addEventListener("keydown",function(e){
     if(G.mode!=="playing"&&b&&!overlay.classList.contains("hidden")) b.click();
   }
 });
-/* swipe */
-var touchStart=null;
-renderer.domElement.addEventListener("pointerdown",function(e){
-  if(!e.isPrimary)return;audio();touchStart={x:e.clientX,y:e.clientY,id:e.pointerId};renderer.domElement.setPointerCapture(e.pointerId);
+/* Mobile gestures lock their meaning at touch-down, even while the cat is moving. */
+var playCanvas=renderer.domElement, grab=null, directAxis=0, flickLeft=0,furthestZ=6,actionUntil=0,walkSpeed=0;
+var mobileInput=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches||innerWidth<700;
+var pawFocus=$('pawFocus'),moveLabel=$('moveLabel'),pawTip=$('pawTip');
+var touchPos={x:0,y:0,rx:54,ry:72},projPaw=new THREE.Vector3(),pawTop=new THREE.Vector3(),pawBase=new THREE.Vector3();
+var swipeMin=16,holdDelay=220;
+function applyPad(){document.body.classList.toggle('directPlay',mobileInput);document.body.classList.toggle('padVisible',!!data.pad)}
+function flagAction(label,life){moveLabel.textContent=label;moveLabel.hidden=false;actionUntil=G.time+(life||.55)}
+function locatePaw(){
+  if(G.mode!=='playing'){pawFocus.hidden=pawTip.hidden=moveLabel.hidden=true;return}
+  camera.updateMatrixWorld();var w=innerWidth,h=innerHeight;
+  let y=G.catY,sliding=G.slideT>0&&G.grounded;
+  pawTop.set(G.catX,y+(sliding?1.05:2.12),G.catZ-.66).project(camera);
+  pawBase.set(G.catX,y-.12,G.catZ+1.37).project(camera);
+  projPaw.set(G.catX+(sliding?.83:.75),y+.88,G.catZ+.12).project(camera);
+  let px=(1+(pawTop.x+pawBase.x)*.5)*w/2,py=(1-(pawTop.y+pawBase.y)*.5)*h/2;
+  let rx=clamp(Math.abs((1+projPaw.x)*w/2-px)+26,52,113),ry=clamp(Math.abs(pawBase.y-pawTop.y)*h/4+23,56,149);
+  touchPos.x=px;touchPos.y=py;touchPos.rx=rx;touchPos.ry=ry;
+  let direct=mobileInput&&(!data.pad||grab?.onCat);
+  let teach=direct&&data.coach&&G.catZ>-24&&!grab&&!directAxis;
+  pawTip.hidden=!teach||!!data.pad||G.boostCharges>0;
+  pawFocus.hidden=!direct||!(teach||grab?.onCat||directAxis);
+  if(!pawFocus.hidden){pawFocus.style.transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0)';let span=clamp(rx-4,46,84);pawFocus.style.setProperty('--pawx',Math.round(span)+'px');pawFocus.style.setProperty('--pawy',Math.round(clamp(ry-6,51,118))+'px');pawFocus.dataset.dir=grab?.kind||(directAxis===1?'front':directAxis===-1?'back':'')}
+  if(directAxis)flagAction(directAxis===1?'전진 가속':walkSpeed===0?'후진 한계':'후진',.16);
+  else if(grab?.kind==='slide')flagAction('슬라이드',.18);
+  if(actionUntil<=G.time||G.readyT>0)moveLabel.hidden=true;
+}
+function stopGrab(resetAll){
+  if(grab)clearTimeout(grab.timer);grab=null;
+  if(resetAll){directAxis=0;flickLeft=0;actionUntil=0;moveLabel.hidden=pawTip.hidden=pawFocus.hidden=true}
+  else if(flickLeft<=0)directAxis=0;
+}
+function resetDrive(){stopGrab(true);furthestZ=6;walkSpeed=0;}
+function holdForSlide(t){
+  if(t!==grab||t.kind||!t.onCat||G.mode!=='playing'||G.readyT>0)return;
+  t.kind='slide';actSlide();flagAction('슬라이드',.6);
+}
+function dragAction(e){
+  let t=grab;if(!t||e.pointerId!==t.id||G.mode!=='playing'||G.readyT>0)return;
+  let dx=e.clientX-t.x,dy=e.clientY-t.y,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(t.kind==='front'||t.kind==='back'){
+    if(ay>=swipeMin&&Math.sign(dy)===directAxis){directAxis=-directAxis;t.kind=directAxis>0?'front':'back';flickLeft=.18;}
+    return;
+  }
+  if(t.kind||Math.max(ax,ay)<(t.onCat?swipeMin:22))return;
+  clearTimeout(t.timer);
+  if(ax>=ay){
+    t.kind=dx<0?'left':'right';let prev=G.lane;dx<0?actLeft():actRight();
+    if(mobileInput)flagAction(prev===G.lane?'차선 끝':dx<0?'왼쪽 이동':'오른쪽 이동',.42);
+  }else if(t.onCat){
+    directAxis=dy<0?1:-1;t.kind=directAxis>0?'front':'back';flickLeft=.22;
+    if(directAxis<0){noiseHit(.17,.046,'bandpass',900,260);tone(315,176,.14,'sine',.048)}
+    else{noiseHit(.2,.043,'bandpass',540,1550);tone(250,465,.14,'sine',.044)}
+  }else{t.kind=dy<0?'jump':'slide';dy<0?actJump():actSlide();if(mobileInput)flagAction(dy<0?'점프':'슬라이드',.45)}
+}
+playCanvas.addEventListener('pointerdown',function(e){
+  if(e.isPrimary===false||e.button!==0||grab||G.mode!=='playing'||G.readyT>0)return;
+  e.preventDefault();audio();if(e.pointerType==='touch'&&!mobileInput){mobileInput=true;applyPad()}
+  let x=e.clientX,y=e.clientY,p=touchPos;
+  let onCat=(mobileInput||e.pointerType==='touch')&&Math.abs(x-p.x)<=p.rx&&Math.abs(y-p.y)<=p.ry;
+  directAxis=0;flickLeft=0;
+  let t=grab={id:e.pointerId,x:x,y:y,onCat:onCat,kind:'',started:performance.now(),timer:0};
+  if(onCat)t.timer=setTimeout(()=>holdForSlide(t),holdDelay);
+  try{playCanvas.setPointerCapture(e.pointerId)}catch(_){}
 });
-renderer.domElement.addEventListener("pointerup",function(e){
-  if(!touchStart||touchStart.id!==e.pointerId)return;
-  var dx=e.clientX-touchStart.x, dy=e.clientY-touchStart.y;
-  touchStart=null;
-  if(G.mode!=="playing")return;
-  if(Math.max(Math.abs(dx),Math.abs(dy))<24){ actJump(); return; }
-  if(Math.abs(dx)>Math.abs(dy)){ dx>0?actRight():actLeft(); }
-  else{ dy<0?actJump():actSlide(); }
+playCanvas.addEventListener('pointermove',dragAction);
+playCanvas.addEventListener('pointerup',function(e){
+  let t=grab;if(!t||e.pointerId!==t.id)return;e.preventDefault();dragAction(e);
+  if(!t.kind&&G.mode==='playing'&&G.readyT<=0){
+    if(t.onCat&&performance.now()-t.started>=holdDelay)holdForSlide(t);
+    else{actJump();if(mobileInput)flagAction('점프',.46)}
+  }
+  stopGrab(false);
 });
-renderer.domElement.addEventListener('pointercancel',()=>{touchStart=null});
+for(let type of ['lostpointercapture','pointercancel'])playCanvas.addEventListener(type,e=>{if(grab&&e.pointerId===grab.id)stopGrab(true)});
+playCanvas.addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('blur',()=>stopGrab(true));window.addEventListener('orientationchange',()=>stopGrab(true));
+function driveSpeed(base,dt){
+  if(flickLeft>0)flickLeft=Math.max(0,flickLeft-dt);
+  if(!grab&&flickLeft<=0)directAxis=0;
+  if(grab?.kind==='slide'&&G.grounded)G.slideT=Math.max(G.slideT,.14);
+  let cap=Math.min(6,furthestZ+15),v=base;
+  if(directAxis<0){let back=Math.min(STAGES[G.stage].speed*.69,16);v=-Math.min(back,Math.max(0,(cap-G.catZ)/dt))}
+  else if(directAxis>0&&G.boostT<=0)v=base*1.34;
+  walkSpeed=v;return v;
+}
+
 document.addEventListener("visibilitychange",function(){
   if(document.hidden){pause();if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}
 });
@@ -2145,7 +2238,7 @@ function onHit(obs){
   burst(G.catX,1.2,G.catZ-0.5,[0xffd93f,0xff6b6b,0xffffff],14,5);
   updateHUD();
   if(G.hearts<=0){
-    G.mode="fail"; G.endT=0; G.windOn=false; setBoostWind(false); SFX.fail();
+    stopGrab(true);G.mode="fail"; G.endT=0; G.windOn=false; setBoostWind(false); SFX.fail();
   }else if(G.hearts===1){
     showHint("! 하트 <b>1개</b>! 한 번만 더 부딪히면 끝나요",1900);
   }else{
@@ -2216,16 +2309,17 @@ function step(dt){
     }
     G.slow=Math.min(1,G.slow+dt*0.9);
     var speed=cfg.speed*G.speedMul*(1+progress*0.16)*G.slow*(G.boostT>0?1.65:1);
-    if(G.boostT>0){
+    speed=driveSpeed(speed,dt);
+    if(G.boostT>0&&speed>0){
       G.trailT-=dt;
       if(G.trailT<=0){ G.trailT=0.035; burst(G.catX+(Math.random()-0.5)*0.7,0.75,G.catZ+1.3,[0xff7b3f,0xffd93f],2,1.6); }
     }
-    G.catZ-=speed*dt;cueTick(speed);
+    G.catZ-=speed*dt;furthestZ=Math.min(furthestZ,G.catZ);cueTick(speed);
     G.runPhase+=dt*speed*0.85;
-    if(G.grounded&&G.slideT<=0){  // footsteps + paw dust
+    if(Math.abs(speed)>.01&&G.grounded&&G.slideT<=0){  // footsteps + paw dust
       G.stepT-=dt;
       if(G.stepT<=0){
-        G.stepT=clamp(2.4/Math.max(speed,1),0.09,0.3);
+        G.stepT=clamp(2.4/Math.max(Math.abs(speed),1),0.09,0.3);
         G.stepAlt=!G.stepAlt;
         SFX.step(G.stepAlt,G.boostT>0);
         dust(G.catX+(G.stepAlt?-0.3:0.3),0.08,G.catZ+0.7,2,0xe8dcc4,0.4,0.5,0.42);
@@ -2260,7 +2354,7 @@ function step(dt){
     // obstacles: hints + collision + pass count
     for(var i=0;i<obstacles.length;i++){
       var o=obstacles[i], dz=G.catZ-o.z;
-      if(dz>42||dz<-3) continue;
+      if(speed<=0||o.checked||dz>42||dz<-3)continue;
       if(!data.coach&&!G.hinted[o.type]&&dz>16&&dz<40&&(o.wide||o.x===LANE_X[G.lane])){
         G.hinted[o.type]=true; showHint(HINTS[o.type],2300);
       }
@@ -2324,14 +2418,14 @@ function step(dt){
       if(it.taken)continue;
       var idz=G.catZ-it.z;
       if(idz>46||idz<-3)continue;
-      if(!G.itemHinted[it.type]&&idz>18&&idz<42){
+      if(speed>0&&!G.itemHinted[it.type]&&idz>18&&idz<42){
         G.itemHinted[it.type]=true; showHint(ITEM_INFO[it.type].hint,2400);
       }
       if(Math.abs(idz)<1.15&&Math.abs(G.catX-it.x)<1.15&&Math.abs((G.catY+CAT_CENTER_Y)-1.05)<1.35){
         onItem(it);
       }
     }
-    if(!G.halfwayDone&&progress>=0.5){
+    if(!G.halfwayDone&&-G.catZ>=cfg.len/2){
       G.halfwayDone=true; rememberHalf();
     }
     if(!G.finalDone&&progress>0.5&&cfg.len+G.catZ<=60){
@@ -2341,7 +2435,7 @@ function step(dt){
     updateHUD();
     // finish
     if(G.catZ<=-cfg.len){
-      G.mode="clear"; G.endT=0; G.windOn=false; setBoostWind(false); SFX.clear();
+      stopGrab(true);G.mode="clear"; G.endT=0; G.windOn=false; setBoostWind(false); SFX.clear();
       burst(G.catX,2.4,G.catZ-2,[0xff6b6b,0xffc93f,0x54e0c7,0xff9ff3,0x54a0ff],70,9);
       burst(G.catX-2.5,3,G.catZ-4,[0xffc93f,0xff9ff3,0x54e0c7],40,8);
       burst(G.catX+2.5,3,G.catZ-4,[0xff6b6b,0x54a0ff,0xffc93f],40,8);
@@ -2367,7 +2461,7 @@ function poseAndCamera(dt){
   cat.position.set(G.catX,G.catY,G.catZ);
   var sliding=G.slideT>0&&G.grounded&&G.mode==="playing";
   if(G.mode!=="fail"){
-    var targetPitch=0, targetY=0;
+    var targetPitch=directAxis===1?-.075:directAxis===-1?.08:0, targetY=0;
     if(sliding){ targetPitch=-0.62; targetY=-0.34; }
     else if(!G.grounded&&G.mode==="playing"){ targetPitch=clamp(-G.vy*0.022,-0.28,0.3); }
     catBody.rotation.x=lerp(catBody.rotation.x,targetPitch,1-Math.pow(0.000001,dt));
@@ -2383,7 +2477,7 @@ function poseAndCamera(dt){
   }
   // legs
   var swing=0;
-  if(G.mode==="playing"&&G.grounded&&!sliding) swing=Math.sin(G.runPhase)*0.85;
+  if(G.mode==="playing"&&G.grounded&&!sliding) swing=Math.sin(G.runPhase)*(directAxis<0?(walkSpeed===0?0:.52):.85);
   else if(G.mode==="clear") swing=Math.sin(G.runPhase)*0.6;
   legs[0].rotation.x=swing; legs[3].rotation.x=swing;
   legs[1].rotation.x=-swing; legs[2].rotation.x=-swing;
@@ -2499,6 +2593,7 @@ function poseAndCamera(dt){
     if(G.readyT>0){ back-=1.6; height-=1.7; }        // closer for the countdown
     if(G.boostT>0) back+=1.1;
     if(sliding&&!REDUCED)height-=.32;
+    if(directAxis<0&&!REDUCED){back+=.7;height+=.22}
     G.camDip=Math.max(0,G.camDip-dt*1.6);
     wantPos=new THREE.Vector3(G.catX*0.55,height-G.camDip,G.catZ+back);
     wantLook=new THREE.Vector3(G.catX*0.72,1.15,G.catZ-11);
@@ -2949,7 +3044,7 @@ function sceneryBuild(idx){
 
 var checkpoint=null,usedLife=false,earned=false,prizeAtHalf=false,liveCue=null;
 var ring3d=new THREE.Mesh(new THREE.RingGeometry(.69,.76,32),new THREE.MeshBasicMaterial({color:0x26f5cb,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));ring3d.rotation.x=-Math.PI/2;ring3d.visible=false;scene.add(ring3d);
-function clearFeedback(){clearTimeout(hintTimer);hintEl.classList.remove('show');popupsEl.textContent='';liveCue=null;document.body.classList.remove('prompting');$('flash').style.opacity='0';countdownEl.classList.remove('show');}
+function clearFeedback(){stopGrab(true);clearTimeout(hintTimer);hintEl.classList.remove('show');popupsEl.textContent='';liveCue=null;document.body.classList.remove('prompting');$('flash').style.opacity='0';countdownEl.classList.remove('show');}
 function rememberHalf(){
   if(G.diff==='hard'){SFX.halfway();showHint('절반 통과 · 마지막까지 집중!',1100);return}
   let fields='lane catX catZ fish passed boostCharges itemsCollected score comboMax magnetT shield boostT boostMax'.split(' ');
@@ -2960,6 +3055,7 @@ function rememberHalf(){
 function revive(){if(!checkpoint||usedLife||G.mode!=='fail')return;
   audio();let p=checkpoint;usedLife=true;earned=prizeAtHalf;resetCat();clearFeedback();
   Object.assign(G,p.state,{mode:'playing',hearts:2,halfwayDone:true,invincible:1.75,noHit:false,readyT:2.1,readyCount:4});
+  furthestZ=G.catZ;
   fishes.forEach((f,i)=>{[f.taken,f.x,f.y,f.z]=p.fish[i];f.obj.visible=!f.taken;f.obj.position.set(f.x,f.y,f.z)});
   items.forEach((it,i)=>{it.taken=p.it[i];it.obj.visible=!it.taken});
   obstacles.forEach((o,i)=>{[o.checked,o.hit,o.crossed,o.obj.visible,o.destroyed]=p.obs[i];o.cued=false});
@@ -2971,16 +3067,16 @@ function comboReward(){if(earned||G.combo<12)return;earned=true;
 }
 function cueTick(speed){
   let next=null,dt=Infinity;
-  if(data.coach&&G.boostT<=0&&G.invincible<.38){for(let o of obstacles){if(o.crossed||o.checked||(!o.wide&&o.x!==LANE_X[G.lane]))continue;let time=(G.catZ-o.z)/speed;if(time>.015&&time<dt&&time<(G.diff==='easy'?1.23:G.diff==='hard'?.84:1.02)){next=o;dt=time}}}
+  if(speed>0&&data.coach&&G.boostT<=0&&G.invincible<.38){for(let o of obstacles){if(o.crossed||o.checked||(!o.wide&&o.x!==LANE_X[G.lane]))continue;let time=(G.catZ-o.z)/speed;if(time>.015&&time<dt&&time<(G.diff==='easy'?1.23:G.diff==='hard'?.84:1.02)){next=o;dt=time}}}
   if(!next){if(liveCue){document.body.classList.remove('prompting');liveCue=null}return}
   let kind=next.type==='crate'?'dodge':next.type==='banner'?'slide':'jump';
   if(next!==liveCue){liveCue=next;let arrows='';if(kind==='dodge'){
     let lane=G.lane,safe=[0,1,2].filter(l=>!obstacles.some(o=>o.z===next.z&&(o.wide||o.x===LANE_X[l]))).sort((a,b)=>Math.abs(a-lane)-Math.abs(b-lane));
     let best=safe[0];arrows=(best>lane?'→':'←').repeat(Math.max(1,Math.abs(best-lane)));
   }
-  $('cue').dataset.act=kind;$('cueText').textContent=kind==='dodge'?arrows+' 이동':kind==='jump'?'↑ 점프':'↓ 슬라이드';
+  $('cue').dataset.act=kind;$('cueText').textContent=kind==='dodge'?arrows+' 이동':kind==='jump'?(mobileInput?'탭 · 점프':'↑ 점프'):(mobileInput?'꾹 · 슬라이드':'↓ 슬라이드');
   document.body.classList.add('prompting');if(!next.cued){SFX.cue(kind,next.x/4);next.cued=true}}
-  let now=dt<(kind==='jump'?.5:kind==='slide'?.45:.66);
+  let now=dt<(kind==='jump'?(mobileInput?.57:.5):kind==='slide'?(mobileInput?.68:.45):.66);
   $('cue').style.borderColor=now?'#ffe475':'#fff';$('cueBar').style.transform='scaleX('+clamp(dt,0,1)+')';
 }
 function finalRecord(score,before){let old=bestScore(),updated=!usedLife&&score>old;
@@ -2995,12 +3091,12 @@ function extraPose(dt){
   farProps.forEach(o=>{let z=G.catZ-o.position.z;o.visible=behind?z<8:z>-15&&z<(lite?76:115)});
   fishes.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!o.taken&&!behind&&z>-5&&z<(lite?55:75)});
   items.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!o.taken&&!behind&&z>-6&&z<82});
-  obstacles.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!behind&&!o.destroyed&&z>-7&&z<90});
-  sceneryTick(dt);let play=G.mode==='playing'&&G.readyT<=0;
+  obstacles.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!behind&&!o.destroyed&&!(o.checked&&z>0)&&z>-7&&z<90;o.marker.visible=!behind&&!o.checked&&z>0&&z<90});
+  locatePaw();sceneryTick(dt);let play=G.mode==='playing'&&G.readyT<=0;
   ring3d.visible=play&&!G.grounded;
   if(ring3d.visible){let fall=(G.vy+Math.sqrt(G.vy*G.vy+2*GRAVITY*G.catY))/GRAVITY;
     let cfg=STAGES[G.stage],v=cfg.speed*G.speedMul*(1+clamp(-G.catZ/cfg.len,0,1)*.16)*G.slow;
-    ring3d.position.set(LANE_X[G.lane],.077,G.catZ-v*(fall+Math.min(fall,Math.max(0,G.boostT))*.65));
+    ring3d.position.set(LANE_X[G.lane],.077,G.catZ-(directAxis?walkSpeed*fall:v*(fall+Math.min(fall,Math.max(0,G.boostT))*.65)));
     ring3d.material.color.setHex(obstacles.some(o=>Math.abs(o.z-ring3d.position.z)<1.25&&(o.wide||o.x===LANE_X[G.lane]))?0xff5140:0x0fc8bb);
   }
   if(!play){liveCue=null;document.body.classList.remove('prompting')}
@@ -3022,7 +3118,7 @@ function chooseItemZ(ideal,L,taken){
  return best==null?clamp(ideal,-L+25,-65):best;
 }
 
-storageLoad();$('pauseBtn').innerHTML=icon('pause');$('progressCat').innerHTML=icon('paw');document.querySelector('.dpadCenter').innerHTML=icon('paw');buildStage(G.selected); resetCat(); G.catZ=0; showTitle();
+storageLoad();applyPad();$('pauseBtn').innerHTML=icon('pause');$('progressCat').innerHTML=icon('paw');document.querySelector('.dpadCenter').innerHTML=icon('paw');buildStage(G.selected); resetCat(); G.catZ=0; showTitle();
 var last=performance.now(), acc=0;
 function frame(now){
   requestAnimationFrame(frame);
