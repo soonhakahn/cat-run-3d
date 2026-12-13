@@ -293,12 +293,23 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Got
 #pawFocus i:before{display:block;content:'';height:10px;width:10px;border:solid #fffef0;border-width:3.5px 3.5px 0 0;border-radius:2px;transform:rotate(-45deg)}
 #pawFocus .f{transform:translateY(calc(-1 * var(--pawy)))}#pawFocus .b{transform:translateY(var(--pawy)) rotate(180deg)}
 #pawFocus .l{transform:translateX(calc(-1 * var(--pawx))) rotate(-90deg)}#pawFocus .r{transform:translateX(var(--pawx)) rotate(90deg)}
-#pawFocus[data-dir=front] .f:before,#pawFocus[data-dir=back] .b:before,#pawFocus[data-dir=right] .r:before,#pawFocus[data-dir=left] .l:before{border-color:#ffdd52;width:15px;height:15px}
+#pawFocus[data-dir=front] .f:before,#pawFocus[data-dir=slide] .b:before,#pawFocus[data-dir=right] .r:before,#pawFocus[data-dir=left] .l:before{border-color:#ffdd52;width:15px;height:15px}
 #pawTip{bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);max-width:95vw;min-width:max-content;font-size:13px;font-weight:650;line-height:1.65;letter-spacing:-.025em;color:#f7fffb;border-radius:18px;text-align:center;padding:10px 18px;background:#103744e8;box-shadow:0 3px 10px #0f3f4b25}
 #pawTip b{color:#ffe17f;font-size:14px}#pawTip em{font-style:normal;color:#99f2d3}#moveLabel{bottom:calc(34px + env(safe-area-inset-bottom,0px));left:max(18px,env(safe-area-inset-left));border-radius:16px;background:#12394aea;border:1px solid #ffffff5c;color:#fff7db;font:18px var(--round);padding:8px 15px;box-shadow:0 3px 6px #0a2a3522}
 .directPlay .phonetips{display:inline}.directPlay .keytips{display:none}.touchHelp{padding:12px 14px;margin-bottom:12px;font-size:14px;font-weight:600;color:#21484e;line-height:1.65;background:#e2f5ee;border-radius:16px}.touchHelp strong{color:#087264}.touchHelp b{font-size:15px}.touchHelp span{display:block;margin-top:6px;font-size:12px;color:#4a636a}.directPlay .hintline .phonetips{font-size:clamp(10.5px,3.1vw,13px);line-height:1.5}.directPlay .hintline .phonetips strong{color:#087266}
 @media(orientation:landscape) and (max-height:530px){#pawTip{left:max(12px,env(safe-area-inset-left));transform:none;font-size:11px;padding:7px 10px;min-width:0;bottom:calc(6px + env(safe-area-inset-bottom,0px))}#pawTip b{font-size:12px}#moveLabel{font-size:15px;bottom:calc(13px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:360px){#pawTip{padding:8px 13px;font-size:12px}#moveLabel{padding:7px 11px;font-size:15px}}
+
+#countdown{width:min(93vw,520px);top:26%;line-height:1.4}
+#countdown .big{font-size:clamp(52px,10.4vh,100px)}
+#countdown .small{display:inline-block;max-width:94%;line-height:1.5;padding:6px 14px;color:#fff9e5;background:#12394ad9;border-radius:16px;font-size:clamp(12px,3.5vw,16px);margin-top:4px;text-shadow:none}
+#countdown .small:empty{display:none}
+#podium{position:fixed;left:50%;top:max(10vh,env(safe-area-inset-top));z-index:16;text-align:center;pointer-events:none;transform:translateX(-50%);min-width:215px;color:#fff7df;filter:drop-shadow(0 3px 2px #05364844)}
+#podium[hidden]{display:none}
+#podium .ribbon{display:flex;gap:.38em;align-items:center;justify-content:center;border:3px solid #ffedaf;border-radius:17px;background:#10384b;color:#ffda61;padding:.16em .35em .13em;font:900 clamp(26px,7vw,42px)/1.1 -apple-system,BlinkMacSystemFont,sans-serif;letter-spacing:.07em;box-shadow:0 4px #0a2935;transform:rotate(-2deg)}
+#podium .ribbon:before,#podium .ribbon:after{content:'';display:block;width:1.05em;height:.7em;background:conic-gradient(#fffdeb 25%,transparent 25% 50%,#fffdeb 50% 75%,transparent 75%) 0 0/.35em .35em;transform:skew(-8deg)}
+#podiumText{display:inline-block;padding:8px 17px 5px;border-radius:0 0 15px 15px;background:#ffdb6b;color:#113545;font:clamp(16px,2.5vh,22px)/1.15 var(--round)}
+@media(max-height:540px) and (orientation:landscape){#countdown{left:22%;width:38vw;top:51%}#countdown .big{font-size:clamp(42px,15vh,72px)}#countdown .small{font-size:12px;max-width:33vw}#podium{top:max(3.8vh,env(safe-area-inset-top));min-width:154px}#podium .ribbon{font-size:21px;border-width:2px}#podiumText{font-size:14px;padding:6px 12px 3px}}
 
 </style>
 </head>
@@ -335,12 +346,13 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Got
 
 <div id="hint"></div>
 <div id="countdown"><div class="big jua" id="countBig">3</div><div class="small" id="countSmall"></div></div>
+<div id="podium" role="status" hidden><div class="ribbon">FINISH</div><div id="podiumText"></div></div>
 <div id="popups"></div>
 
 <button id="boostBtn" aria-label="파워 가속 발동">➤ 파워 가속 발동</button>
 
 <div id="pawFocus" aria-hidden="true" hidden><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
-<div id="moveLabel" hidden></div><div id="pawTip" hidden><b>손을 떼지 않고 좌우로 끌어요</b><br>↑ 전진 가속　↓ 후진　짧게 밀면 한 칸<br><em>탭</em> 점프　·　<em>길게 누르기</em> 슬라이드</div>
+<div id="moveLabel" hidden></div><div id="pawTip" hidden><b>손을 떼지 않고 좌우로 끌어요</b><br>↑ 가속　↓ 슬라이드　좌우로 짧게 밀면 한 칸<br><em>탭</em> 점프　·　<em>길게 누르기</em> 슬라이드</div>
 <div id="controls">
   <div class="dpad" role="group" aria-label="방향 조작 패드">
     <span class="dpadCenter" aria-hidden="true">◆</span>
@@ -943,6 +955,7 @@ function cyl(rt,rb,h,material,x,y,z,parent,seg){
 
 /* ================= Cat ================= */
 var cat=new THREE.Group();          // position = ground point
+var catHead=new THREE.Group(),smileEyes=new THREE.Group();catHead.position.set(0,1.18,-.73);
 var catBody=new THREE.Group();      // pose pivot
 cat.add(catBody); scene.add(cat);
 var legs=[], tailGroup, earL, earR, shieldRing, shieldBubble, magnetRing, boostFlames;
@@ -958,13 +971,14 @@ var furMats=[],blueDetails=[],classicDetails=[];var catEyes=[], scarfTail, catTo
     t.position.set(0,0.84,z); t.scale.set(0.94,0.88,1);
     t.rotation.z=Math.PI/2-arc/2; catBody.add(t);classicDetails.push(t);
   });
+  const headStart=catBody.children.length;
   var head=sph(0.5,orange,0,1.22,-0.88,catBody,1.12,1.035,1.025);
   [-1,0,1].forEach(function(i){let stripe=sph(.049,orangeD,i*.126,1.626-Math.abs(i)*.014,-1.154,catBody,.86,.53,i===0?2.85:2.13);stripe.rotation.x=-.605;classicDetails.push(stripe);});
   sph(0.3,cream,0,1.075,-1.226,catBody,1.05,0.72,0.8);             // muzzle
   classicDetails.push(sph(0.085,M.pink,0,1.158,-1.486,catBody,1.25,0.8,0.7));          // nose
   [-0.2,0.2].forEach(function(x){                                // eyes
     var oldEye=sph(0.094,M.dark,x,1.32,-1.354,catBody,1,1.25,0.77);
-    catEyes.push(oldEye);classicDetails.push(oldEye,sph(0.028,M.white,x+0.027,1.369,-1.418,catBody),sph(0.11,M.pink,x*1.86,1.13,-1.251,catBody,1,0.65,0.5));      // cheeks
+    catEyes.push(oldEye);oldEye.userData.glint=sph(0.028,M.white,x+0.027,1.369,-1.418,catBody);classicDetails.push(oldEye,oldEye.userData.glint,sph(0.11,M.pink,x*1.86,1.13,-1.251,catBody,1,0.65,0.5));      // cheeks
     for(var wi=0;wi<3;wi++){                                     // whiskers
       var whisker=cyl(0.011,0.011,0.58,M.white,x*2.6,1.16-wi*0.055,-1.3,catBody,6);
       whisker.rotation.z=Math.PI/2+(x<0?-1:1)*(0.1-wi*0.13);
@@ -985,6 +999,16 @@ var furMats=[],blueDetails=[],classicDetails=[];var catEyes=[], scarfTail, catTo
   }
   earL=ear(-0.3); earR=ear(0.3);
   [-1,1].forEach(function(k){let pts=[0,.35,.72,1].map((x,i)=>new THREE.Vector3(k*x*.127,1.103-[0,.046,.047,.011][i],-1.47+x*.027));let smile=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),9,.012,5),M.dark);catBody.add(smile)});
+  for(const part of catBody.children.slice(headStart)){
+    part.position.sub(catHead.position);catHead.add(part);
+  }
+  catBody.add(catHead);
+  catHead.add(smileEyes);smileEyes.visible=false;
+  for(let sign of [-1,1]){
+    const pts=[];for(let i=0;i<9;i++){let u=(i-4)/4;pts.push(new THREE.Vector3(sign*(.209+u*.10),.12+.063*(1-u*u),-.661+.039*u));}
+    let line=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),14,.021,8),M.dark);smileEyes.add(line);
+    let cheek=sph(.067,M.pink,sign*.298,.001,-.612,smileEyes,1.1,.43,.39);cheek.rotation.y=-sign*.44;
+  }
   var collar=new THREE.Mesh(new THREE.TorusGeometry(0.4,0.07,10,26),red);
   collar.position.set(0,1.06,-0.68); collar.rotation.x=1.15; catBody.add(collar);
   sph(0.11,M.gold,0,0.78,-0.92,catBody);                        // bell
@@ -1021,6 +1045,8 @@ var furMats=[],blueDetails=[],classicDetails=[];var catEyes=[], scarfTail, catTo
   sph(.074,noseLeather,0,1.146,-1.469,blueFace,1.1,.67,.66);
   let tip=new THREE.Mesh(new THREE.ConeGeometry(.061,.076,12),noseLeather);tip.rotation.z=Math.PI;tip.position.set(0,1.118,-1.474);blueFace.add(tip);
   sph(.032,mat(0x777084,.55),0,1.165,-1.51,blueFace,1,.29,.29);
+  const blueMask=new THREE.Group();blueDetails.push(blueMask);catHead.add(blueMask);
+  for(const part of blueFace.children.slice()){part.position.sub(catHead.position);blueMask.add(part)}
   let knot=sph(.137,scarfMat,-.435,1.078,-.591,blueFace,1,.95,1.1);
   let bandana=new THREE.Mesh(new THREE.TorusGeometry(.465,.094,14,38),scarfMat);bandana.position.set(0,.974,-.668);bandana.rotation.x=1.23;bandana.castShadow=true;blueFace.add(bandana);
   let flap=sph(.1,scarfMat,-.528,1.004,-.436,blueFace,.78,.72,2.65);flap.rotation.z=.35;flap.rotation.y=-.37;
@@ -1880,7 +1906,7 @@ function updateHUD(){
   boostBtn.classList.toggle("on",showBoost);
   if(showBoost)setHudText(boostBtn,'➤ 파워 가속 발동 ×'+G.boostCharges);
 }
-function resetCat(){resetDrive();
+function resetCat(){resetDrive();resetAct();
   G.lane=1; G.catX=0; G.catY=0; G.catZ=6; G.vy=0; G.grounded=true;
   G.slideT=0; G.hearts=G.maxHearts; G.fish=0; G.passed=0; G.slow=1;
   G.invincible=0; G.shake=0; G.endT=0; G.hinted={}; G.squash=0;
@@ -1904,7 +1930,7 @@ function startStage(idx){
   G.totalFish=info.totalFish;
   resetCat();
   G.mode="playing";
-  G.readyT=2.1; G.readyCount=4;
+  G.firstLook=true;G.readyT=2.1; G.readyCount=4;
   overlay.classList.add("hidden");
   hud.classList.add("on"); controls.classList.add("on");
   updateHUD();
@@ -1964,7 +1990,7 @@ function settings(){sheet('게임 설정',`<div class="toggleRow"><b>전체 소�
  $('padToggle').onchange=e=>{data.pad=e.target.checked;applyPad();store()};
  $('motion').onchange=e=>{REDUCED=data.motion=e.target.checked;document.body.classList.toggle('reduce',REDUCED);G.shake=0;store()};$('coach').onchange=e=>{data.coach=e.target.checked;store()};
 }
-function guide(){sheet('달리는 법',`<p>생선을 따라 달려 결승선을 지나면 다음 길이 열려요.</p><div class="touchHelp"><b>고양이 위에서 시작하세요</b><br><strong>위로 끌기</strong> 전진 가속 · <strong>아래로 끌기</strong> 후진<br><strong>좌우로 끌기</strong> 손가락을 따라 자유롭게 이동<br><strong>짧게 밀기</strong> 한 차선 이동<br><strong>짧게 탭</strong> 점프 · <strong>꾹 누르기</strong> 슬라이드<span>손을 떼면 가까운 차선에 맞춰 자동으로 달려요. 후진은 가장 멀리 간 곳에서 최대 15m까지예요. 같은 장애물과 생선은 한 번만 판정해요.</span></div><div class="howto"><div><span class="k">← →</span>높은 상자<br>옆으로 피하기</div><div><span class="k">↑ 점프</span>허들 · 물웅덩이<br>넘어가기</div><div><span class="k">↓ 슬라이드</span>현수막 아래<br>통과하기</div></div><ul><li><b>별 3개</b> · 완주, 하트 ${heartGoal()}개 이상, 생선 ${fishGoal()}마리 이상(55%)에 각각 별 하나를 받아요.</li><li><b>12콤보</b> · 2.8초 안에 다음 생선을 모아 한 판에 한 번 보호막을 얻어요. 이미 있다면 보너스 점수!</li><li><b>중간 지점</b> · 쉬움과 보통에서는 절반을 지나 실패하면 하트 2개로 한 번 이어달릴 수 있어요. 별은 받지만 최고 기록은 처음부터 완주할 때만 남아요.</li><li><b>아이템</b> · 가속은 모았다가 버튼 또는 Shift로 사용해요. 자석은 생선을 끌고, 방울은 충돌 한 번을 막아요. 하트는 체력 회복, 황금 생선은 기본 500점이에요.</li></ul><hr><div class="tiny soft">빈 곳을 위로 쓸면 점프, 아래로 쓸면 슬라이드해요.<br>오른쪽 방향 패드는 게임 설정에서 켤 수 있어요.<br>키보드 · 방향키 / WASD, 스페이스 점프, P 일시정지, M 소리, R 결과에서 재도전</div>`)}
+function guide(){sheet('달리는 법',`<p>생선을 따라 달려 결승선을 지나면 다음 길이 열려요.</p><div class="touchHelp"><b>고양이 위에서 시작하세요</b><br><strong>위로 밀기</strong> 가속 · <strong>아래로 밀기</strong> 슬라이드<br><strong>좌우로 끌기</strong> 손가락을 따라 자유롭게 이동<br><strong>짧게 밀기</strong> 한 차선 이동<br><strong>짧게 탭</strong> 점프 · <strong>꾹 누르기</strong> 슬라이드<span>손을 떼면 가까운 차선에 맞춰 자동으로 달려요.</span></div><div class="howto"><div><span class="k">← →</span>높은 상자<br>옆으로 피하기</div><div><span class="k">↑ 점프</span>허들 · 물웅덩이<br>넘어가기</div><div><span class="k">↓ 슬라이드</span>현수막 아래<br>통과하기</div></div><ul><li><b>별 3개</b> · 완주, 하트 ${heartGoal()}개 이상, 생선 ${fishGoal()}마리 이상(55%)에 각각 별 하나를 받아요.</li><li><b>12콤보</b> · 2.8초 안에 다음 생선을 모아 한 판에 한 번 보호막을 얻어요. 이미 있다면 보너스 점수!</li><li><b>중간 지점</b> · 쉬움과 보통에서는 절반을 지나 실패하면 하트 2개로 한 번 이어달릴 수 있어요. 별은 받지만 최고 기록은 처음부터 완주할 때만 남아요.</li><li><b>아이템</b> · 가속은 모았다가 버튼 또는 Shift로 사용해요. 자석은 생선을 끌고, 방울은 충돌 한 번을 막아요. 하트는 체력 회복, 황금 생선은 기본 500점이에요.</li></ul><hr><div class="tiny soft">빈 곳을 위로 쓸면 점프, 아래로 쓸면 슬라이드해요.<br>오른쪽 방향 패드는 게임 설정에서 켤 수 있어요.<br>키보드 · 방향키 / WASD, 스페이스 점프, P 일시정지, M 소리, R 결과에서 재도전</div>`)}
 function heartGoal(){return Math.max(2,G.maxHearts-1)}function fishGoal(){return Math.ceil(G.totalFish*.55)}
 function soundUI(){let b=$('soundBtn');b.innerHTML=icon(muted?'mute':'sound');b.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');if($('allSound'))$('allSound').textContent=muted?'꺼짐':'켜짐';if($('titleMute')){$('titleMute').innerHTML=b.innerHTML;$('titleMute').setAttribute('aria-label',b.getAttribute('aria-label'))}}
 function titleLayout(){let r=$('route');if(!r)return;let box=r.getBoundingClientRect();document.documentElement.style.setProperty('--wardrobe-bottom',(innerHeight-box.top+12)+'px');}
@@ -1981,14 +2007,14 @@ function showTitle(){
   <div class="levels">${Object.keys(DIFFS).map(k=>`<button data-diff="${k}" aria-pressed="${k===G.diff}" class="level ${k===G.diff?'sel':''}">${DIFFS[k].label}</button>`).join('')}</div>
   <div class="meta"><span class="hp">${'♥'.repeat(diff.hearts)}</span> 속도 ×${diff.speed} · 점수 ×${diff.score} · ${G.diff==='hard'?'이어달리기 없음':'중간 지점 1회'}</div>
   <button class="btn launch" id="startBtn">${icon('go')} ${sel+1}단계 달리기</button>
-  <div class="hintline"><span class="keytips"><b>← →</b> 이동　<b>↑</b> 점프　<b>↓</b> 슬라이드　<b>Shift</b> 가속</span><span class="phonetips"><strong>고양이 터치</strong> · ↑ 전진　↓ 후진　← → 연속 이동<br>탭으로 점프 · 길게 눌러 슬라이드</span></div></section>`;
+  <div class="hintline"><span class="keytips"><b>← →</b> 이동　<b>↑</b> 점프　<b>↓</b> 슬라이드　<b>Shift</b> 가속</span><span class="phonetips"><strong>고양이 터치</strong> · ↑ 가속　↓ 슬라이드　← → 연속 이동<br>짧게 탭하면 점프 · 꾹 눌러도 슬라이드</span></div></section>`;
   $('help').onclick=guide;$('settings').onclick=settings;$('wardrobe').onclick=wardrobe;$('titleMute').onclick=()=>{audio();setMuted(!muted);if(!muted)SFX.click()};soundUI();
   card.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{G.stage=G.selected=+b.dataset.course;audio();SFX.select();buildStage(G.selected);resetCat();G.catZ=0;showTitle();store()});
   card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{setDifficulty(b.dataset.diff);audio();SFX.select();showTitle();store()});
   $('startBtn').onclick=()=>startStage(G.selected);titleLayout();requestAnimationFrame(titleLayout);
 }
 
-function showClear(){clearFeedback();let oldStars=starsAll();hud.classList.remove('on');
+function showClear(){podium.hidden=true;clearFeedback();let oldStars=starsAll();hud.classList.remove('on');
   controls.classList.remove("on"); updateHUD();
   var cfg=STAGES[G.stage];
   var heartStar=G.hearts>=Math.max(2,G.maxHearts-1);
@@ -2149,7 +2175,7 @@ window.addEventListener("keydown",function(e){
   }
 });
 /* Mobile: continuous lateral drag with lane settling and short flicks. */
-var playCanvas=renderer.domElement, grab=null, directAxis=0, flickLeft=0,furthestZ=6,actionUntil=0,walkSpeed=0;
+var playCanvas=renderer.domElement, grab=null, directAxis=0, flickLeft=0,actionUntil=0,walkSpeed=0;
 var mobileInput=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches||innerWidth<700;
 var pawFocus=$('pawFocus'),moveLabel=$('moveLabel'),pawTip=$('pawTip');
 var touchPos={x:0,y:0,rx:54,ry:72},projPaw=new THREE.Vector3(),pawTop=new THREE.Vector3(),pawBase=new THREE.Vector3();
@@ -2157,21 +2183,21 @@ var swipeMin=16,holdDelay=220;
 function applyPad(){document.body.classList.toggle('directPlay',mobileInput);document.body.classList.toggle('padVisible',!!data.pad)}
 function flagAction(label,life){setHudText(moveLabel,label);if(moveLabel.hidden)moveLabel.hidden=false;actionUntil=G.time+(life||.55)}
 function locatePaw(){
-  if(G.mode!=='playing'){pawFocus.hidden=pawTip.hidden=moveLabel.hidden=true;return}
+  if(G.mode!=='playing'||G.readyT>0){pawFocus.hidden=pawTip.hidden=moveLabel.hidden=true;return}
   camera.updateMatrixWorld();var w=innerWidth,h=innerHeight;
   let y=G.catY,sliding=G.slideT>0&&G.grounded;
   pawTop.set(glideViewX,y+(sliding?1.05:2.12),G.catZ-.66).project(camera);
   pawBase.set(glideViewX,y-.12,G.catZ+1.37).project(camera);
   projPaw.set(glideViewX+(sliding?.83:.75),y+.88,G.catZ+.12).project(camera);
   let px=(1+(pawTop.x+pawBase.x)*.5)*w/2,py=(1-(pawTop.y+pawBase.y)*.5)*h/2;
-  let rx=clamp(Math.abs((1+projPaw.x)*w/2-px)+26,52,113),ry=clamp(Math.abs(pawBase.y-pawTop.y)*h/4+23,56,149);
+  let rx=clamp(Math.abs((1+projPaw.x)*w/2-px)+26+Math.abs(Math.sin(cat.rotation.y))*23,52,126),ry=clamp(Math.abs(pawBase.y-pawTop.y)*h/4+23,56,149);
   touchPos.x=px;touchPos.y=py;touchPos.rx=rx;touchPos.ry=ry;
   let direct=mobileInput&&(!data.pad||grab?.onCat);
-  let teach=direct&&data.coach&&G.catZ>-24&&!grab&&!directAxis;
+  let teach=direct&&data.coach&&G.readyT<=0&&G.catZ>-24&&!grab&&!directAxis;
   pawTip.hidden=!teach||!!data.pad||G.boostCharges>0;
   pawFocus.hidden=!direct||!!grab?.side||!(teach||grab?.onCat||directAxis);
-  if(!pawFocus.hidden){pawFocus.style.transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0)';let span=clamp(rx-4,46,84);pawFocus.style.setProperty('--pawx',Math.round(span)+'px');pawFocus.style.setProperty('--pawy',Math.round(clamp(ry-6,51,118))+'px');pawFocus.dataset.dir=grab?.kind||(directAxis===1?'front':directAxis===-1?'back':'')}
-  if(directAxis)flagAction(directAxis===1?'전진 가속':walkSpeed===0?'후진 한계':'후진',.16);
+  if(!pawFocus.hidden){pawFocus.style.transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0)';let span=clamp(rx-4,46,84);pawFocus.style.setProperty('--pawx',Math.round(span)+'px');pawFocus.style.setProperty('--pawy',Math.round(clamp(ry-6,51,118))+'px');pawFocus.dataset.dir=grab?.kind||(directAxis?'front':'')}
+  if(directAxis)flagAction('가속',.16);
   else if(grab?.kind==='slide')flagAction('슬라이드',.18);
   if(actionUntil<=G.time||G.readyT>0)moveLabel.hidden=true;
 }
@@ -2180,7 +2206,7 @@ function stopGrab(resetAll){
   if(resetAll){directAxis=0;flickLeft=0;actionUntil=0;moveLabel.hidden=pawTip.hidden=pawFocus.hidden=true}
   else if(flickLeft<=0)directAxis=0;
 }
-function resetDrive(){stopGrab(true);glideAt=-1;glideViewX=0;glideV=0;furthestZ=6;walkSpeed=0;}
+function resetDrive(){stopGrab(true);glideAt=-1;glideViewX=0;glideV=0;walkSpeed=0;}
 function holdForSlide(t){
   if(t!==grab||t.kind||!t.onCat||G.mode!=='playing'||G.readyT>0)return;
   t.kind='slide';t.sideSince=performance.now();actSlide();flagAction('슬라이드',.6);
@@ -2258,8 +2284,10 @@ function dragAction(e){
   const t=grab;if(!t||t.id!==e.pointerId||G.mode!=='playing'||G.readyT>0)return;
   const dx=e.clientX-t.x,dy=e.clientY-t.y,ax=Math.abs(dx),ay=Math.abs(dy);
   if(t.side&&t.pureSide){readHorizontal(t,e);return}
-  if(t.kind==='front'||t.kind==='back'||t.kind==='slide'){
-    if(t.kind!=='slide'&&ay>=swipeMin&&Math.sign(dy)===directAxis){directAxis=-directAxis;t.kind=directAxis>0?'front':'back';flickLeft=.18}
+  if(t.kind==='front'||t.kind==='slide'){
+    if(t.kind==='front'&&dy>=swipeMin){
+      directAxis=0;flickLeft=0;t.kind='slide';actSlide();flagAction('슬라이드',.48);
+    }
     if(t.side||Math.abs(e.clientX-t.anchorX)>=12)readHorizontal(t,e);
     return;
   }
@@ -2268,10 +2296,9 @@ function dragAction(e){
   if(ay<(t.onCat?swipeMin:22)||ax>ay)return;
   clearTimeout(t.timer);
   t.anchorX=e.clientX;t.sideSince=performance.now();
-  if(t.onCat){
-    directAxis=dy<0?1:-1;t.kind=directAxis>0?'front':'back';flickLeft=.22;
-    if(directAxis<0){noiseHit(.17,.046,'bandpass',900,260);tone(315,176,.14,'sine',.048)}
-    else{noiseHit(.2,.043,'bandpass',540,1550);tone(250,465,.14,'sine',.044)}
+  if(t.onCat&&dy<0){
+    directAxis=1;t.kind='front';flickLeft=.22;
+    noiseHit(.2,.043,'bandpass',540,1550);tone(250,465,.14,'sine',.044);
   }else{t.kind=dy<0?'jump':'slide';dy<0?actJump():actSlide();if(mobileInput)flagAction(dy<0?'점프':'슬라이드',.45)}
 }
 
@@ -2301,14 +2328,12 @@ function driveSpeed(base,dt){
   if(flickLeft>0)flickLeft=Math.max(0,flickLeft-dt);
   if(!grab&&flickLeft<=0)directAxis=0;
   if(grab?.kind==='slide'&&G.grounded)G.slideT=Math.max(G.slideT,.14);
-  let cap=Math.min(6,furthestZ+15),v=base;
-  if(directAxis<0){let back=Math.min(STAGES[G.stage].speed*.69,16);v=-Math.min(back,Math.max(0,(cap-G.catZ)/dt))}
-  else if(directAxis>0&&G.boostT<=0)v=base*1.34;
+  const v=directAxis&&G.boostT<=0?base*1.34:base;
   walkSpeed=v;return v;
 }
 
 document.addEventListener("visibilitychange",function(){
-  if(document.hidden){pause();if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}
+  if(document.hidden){if(G.mode==='clear'&&overlay.classList.contains('hidden')){G.endT=3.36;showClear()}pause();if(AC&&AC.state==='running')AC.suspend().catch(()=>{})}
 });
 
 /* ================= Gameplay update ================= */
@@ -2382,7 +2407,7 @@ function step(dt){
       if(!G.grounded)G.runPhase+=0;else G.runPhase+=dt*10;
       if(!G.resumeLock)steerX(dt,true);
       if(G.readyT<=0){
-        $("countBig").textContent="출발!";
+        G.firstLook=false;$("countBig").textContent="출발!";
         $("countSmall").textContent="";
         SFX.go(); G.goT=0.55; updateHUD();
       }
@@ -2412,7 +2437,7 @@ function step(dt){
       G.trailT-=dt;
       if(G.trailT<=0){ G.trailT=0.035; burst(G.catX+(Math.random()-0.5)*0.7,0.75,G.catZ+1.3,[0xff7b3f,0xffd93f],2,1.6); }
     }
-    G.catZ-=speed*dt;furthestZ=Math.min(furthestZ,G.catZ);cueTick(speed);
+    G.catZ-=speed*dt;cueTick(speed);
     G.runPhase+=dt*speed*0.85;
     if(Math.abs(speed)>.01&&G.grounded&&G.slideT<=0){  // footsteps + paw dust
       G.stepT-=dt;
@@ -2532,17 +2557,13 @@ function step(dt){
     if(G.catZ<=-cfg.len)updateHUD();
     // finish
     if(G.catZ<=-cfg.len){
-      stopGrab(true);G.mode="clear"; G.endT=0; G.windOn=false; setBoostWind(false); SFX.clear();
+      stopGrab(true);G.mode="clear"; G.endT=0; G.windOn=false; setBoostWind(false);startParty(); SFX.clear();
       burst(G.catX,2.4,G.catZ-2,[0xff6b6b,0xffc93f,0x54e0c7,0xff9ff3,0x54a0ff],70,9);
       burst(G.catX-2.5,3,G.catZ-4,[0xffc93f,0xff9ff3,0x54e0c7],40,8);
       burst(G.catX+2.5,3,G.catZ-4,[0xff6b6b,0x54a0ff,0xffc93f],40,8);
     }
   }else if(G.mode==="clear"){
-    G.endT+=dt;
-    G.catZ-=Math.max(0,7-G.endT*9)*dt;               // victory trot
-    G.runPhase+=dt*7;
-    G.catY=Math.abs(Math.sin(G.endT*6))*0.55;          // happy hops
-    if(G.endT>1.25&&overlay.classList.contains("hidden")) showClear();
+    partyStep(dt);
   }else if(G.mode==="fail"){
     G.endT+=dt;
     catBody.rotation.z=lerp(catBody.rotation.z,1.25,dt*5);  // flop over
@@ -2553,18 +2574,121 @@ function step(dt){
 
 /* ================= Pose + camera ================= */
 var camPos=new THREE.Vector3(5,3,-7), camLook=new THREE.Vector3(0,1,0);
+// The runner's root is cosmetic: physics, steering and hit testing stay in track space.
+const podium=$('podium'),finishNotes=[523.25,659.25,783.99,1046.5];
+function sCurve(v){v=clamp(v,0,1);return v*v*(3-2*v)}
+function opening(){return G.mode==='playing'&&G.firstLook&&G.readyT>0}
+function readyBlend(){return opening()?1-sCurve((1.25-G.readyT)/1.13):0}
+function resetAct(){
+  G.firstLook=false;G.lookDir=0;G.lookHold=0;G.turn=0;G.neck=0;G.hop=0;G.tilt=0;G.prance=0;G.nextBeat=0;
+  catHead.rotation.set(0,0,0);for(let leg of legs)leg.rotation.z=0;podium.hidden=true;
+}
+function startParty(){
+  G.arrival={x:G.catX,y:G.catY,z:G.catZ,yaw:cat.rotation.y};
+  G.invincible=G.shake=G.slideT=G.boostT=G.magnetT=G.camDip=G.shield=0;G.grounded=true;
+  G.turn=G.neck=G.lookHold=0;G.nextBeat=0;G.tilt=G.hop=G.prance=0;
+  clearFeedback();hud.classList.remove('on');controls.classList.remove('on');boostBtn.classList.remove('on');
+  $('podiumText').textContent=G.stage===STAGES.length-1?'전 코스 완주!':'스테이지 '+(G.stage+1)+' 완주!';
+}
+function partyStep(dt){
+  const before=G.endT;G.endT+=dt;const t=G.endT,a=G.arrival;
+  let u=clamp(t/.62,0,1),ease=sCurve(u);
+  G.catZ=a.z-1.58*(1-(1-u)**3);G.catX=a.x*(1-ease);G.catY=a.y*(1-ease)+4*u*(1-u)*(REDUCED?.18:.50);
+  G.hop=G.tilt=G.prance=0;
+  if(t>=.48&&before<.48)podium.hidden=false;
+  // Four separate beats: greet the player, bound left, bound right, then spring back to centre.
+  if(t>=.69){
+    const hopTime=.59,total=(t-.69)/hopTime,beat=Math.min(3,Math.floor(total)),phase=clamp(total-beat,0,1);
+    const width=(REDUCED?.56:1)*Math.min(1.15,Math.max(.32,camera.aspect*1.14));
+    const spots=[0,0,-width,width,0],heights=[.91,1.03,1.08,1.30],direction=[0,-1,1,0][beat];
+    const airU=clamp((phase-.065)/.79,0,1),arc=4*airU*(1-airU);
+    G.catX=lerp(spots[beat],spots[beat+1],sCurve(airU*1.32));
+    G.catY=arc*heights[beat]*(REDUCED?.54:1);G.hop=arc;G.tilt=direction*arc;
+    G.prance=Math.sin(Math.PI*clamp((phase-.84)/.16,0,1));
+    if(G.nextBeat<=beat){
+      G.nextBeat=beat+1;
+      const note=finishNotes[beat];tone(note,note*1.04,.13,'sine',.045,.04,direction*.35);
+      if(beat===3)tone(note*1.5,note*1.5,.24,'sine',.025,.16);
+      for(let side of [-1,1])if(!direction||side===direction)burst(side*(width+.35),1.15,G.catZ-.85,[0xffd450,0x74ffde,0xff6e76,0x6aaeff,0xff83cd],beat===3?26:15,5);
+    }
+  }
+  if(t>3.34&&overlay.classList.contains('hidden'))showClear();
+}
+function animateCat(dt,sliding){
+  const party=G.mode==='clear',running=G.mode==='playing'&&G.readyT<=0;
+  const start=readyBlend(),run=t=>Math.sin(t*Math.PI),time=G.time;
+  let yaw=0,neckY=0,nod=0,tilt=0;
+  if(opening()){
+    yaw=Math.PI*start;nod=start*(.08+.047*Math.sin((2.1-G.readyT)*7));
+    tilt=(REDUCED?0:.105)*Math.sin((2.1-G.readyT)*4)*start;
+    const lift=run(clamp((1.14-G.readyT)/.98,0,1));
+    cat.position.y+=lift*(REDUCED?.055:.18);
+  }else if(running){
+    // Strafe with the input, not the camera. Keep a readable profile just after each short flick.
+    const speed=Math.abs(glideV);G.lookHold=Math.max(0,G.lookHold-dt);
+    if(speed>.85){
+      let direction=Math.sign(glideV),instant=clamp(.37+speed*.10,.45,1.17);
+      G.turnSize=G.lookHold>0&&G.lookDir===direction?Math.max(instant,G.turnSize-dt*.57):instant;
+      G.lookDir=direction;G.lookHold=.14;
+    }
+    let side=G.lookHold>0?G.lookDir*(G.turnSize||0):0;
+    const length=STAGES[G.stage].len,travel=6-G.catZ;
+    // A short shoulder glance on the open start and finish straights, away from hazards.
+    let glance=0;
+    if(!side&&G.grounded&&!sliding&&!grab&&!REDUCED&&G.boostT<=0){
+      if(travel>7&&travel<30)glance=-(Math.sin((travel-7)*Math.PI/23)**2);
+      if(length+G.catZ<34&&length+G.catZ>6)glance=Math.sin((length+G.catZ-6)*Math.PI/28)**2;
+    }
+    let factor=(sliding?.31:G.grounded?1:.72)*(REDUCED?.82:1);
+    let want=-(side+glance*.68)*factor,look=-(side*.72+glance*1.14)*factor;
+    G.turn=lerp(G.turn,want,1-Math.exp(-dt*(side?17:8)));
+    G.neck=lerp(G.neck,look,1-Math.exp(-dt*(side?19:10)));
+    yaw=G.turn;neckY=G.neck;nod=(Math.abs(G.neck)*.25)+.02;tilt=.07*G.neck;
+  }else if(party){
+    const spin=sCurve(G.endT/.58),d=G.arrival.yaw>0?1:-1;
+    yaw=lerp(G.arrival.yaw,d*Math.PI,spin)+G.tilt*.39;
+    neckY=-G.tilt*.31;tilt=-G.tilt*.17+Math.sin(G.endT*5)*.055;
+    nod=.105+G.hop*.075+.025*Math.sin(time*8);
+    catBody.rotation.x=.125*G.hop;catBody.rotation.z=G.tilt*.085;
+    catBody.scale.set(1+.07*G.prance-.024*G.hop,1-.14*G.prance+.048*G.hop,1+.06*G.prance);
+    catBody.position.y=G.prance*.015;
+  }else if(G.mode==='title'){
+    nod=.052+.019*Math.sin(time*2.8);tilt=REDUCED?0:.046*Math.sin(time*1.2);
+  }
+  cat.rotation.y=yaw;catHead.rotation.set(nod,neckY,tilt,'YXZ');
+  for(let i=0;i<4;i++){
+    const leg=legs[i],front=i<2,dir=i%2===0?-1:1;leg.rotation.z=0;
+    if(opening())leg.rotation.x*=1-.75*start;
+    if(party){
+      leg.rotation.x=front?G.hop*(1.28+dir*G.tilt*.34):-.58*G.hop;
+      leg.rotation.z=dir*G.hop*(front?.82:.28);
+    }
+  }
+  if(party){
+    tailGroup.rotation.z=.92+.23*Math.sin(G.endT*12);tailGroup.rotation.x=.12+.22*G.hop;
+    earL.rotation.x=earR.rotation.x=-.2*G.hop+.10*G.prance;
+    catTongue.scale.y=.63+.19*G.hop;
+    for(let eye of catEyes)eye.scale.y=1.18-.86*G.prance;
+  }else catTongue.scale.y=.45;
+  catTongue.position.set(0,party?-.183:-.18,party?-.733:-.65);
+  if(opening())tailGroup.rotation.z=lerp(tailGroup.rotation.z,1.03+.20*Math.sin(time*6),start);
+  if(G.mode==='title')tailGroup.rotation.z=.88+.19*Math.sin(time*3.4);
+  const smiling=party&&G.hop>.55&&(G.nextBeat===4||G.nextBeat===1);
+  smileEyes.visible=smiling;for(const eye of catEyes){eye.visible=!smiling&&(eye.isGroup?data.coat===0:data.coat!==0);if(eye.userData.glint)eye.userData.glint.visible=eye.visible}
+}
+
 function poseAndCamera(dt){
   var t=G.time;
   glideViewX=G.mode==='playing'?steerX(Math.min(Math.max(acc||0,0),1/60),false):G.catX;
   cat.position.set(glideViewX,G.catY,G.catZ);
   var sliding=G.slideT>0&&G.grounded&&G.mode==="playing";
   if(G.mode!=="fail"){
-    var targetPitch=directAxis===1?-.075:directAxis===-1?.08:0, targetY=0;
+    var targetPitch=directAxis?-.075:0, targetY=0;
     if(sliding){ targetPitch=-0.62; targetY=-0.34; }
     else if(!G.grounded&&G.mode==="playing"){ targetPitch=clamp(-G.vy*0.022,-0.28,0.3); }
     catBody.rotation.x=lerp(catBody.rotation.x,targetPitch,1-Math.pow(0.000001,dt));
     catBody.rotation.z=lerp(catBody.rotation.z,REDUCED?0:clamp(-glideV*.010,-.16,.16),1-Math.exp(-dt*17));
-    catBody.rotation.y=lerp(catBody.rotation.y,REDUCED?0:clamp(-glideV*.009,-.15,.15),1-Math.exp(-dt*20));
+    catBody.rotation.y=0;
     var bob=(G.mode==="playing"&&G.grounded&&!sliding)?Math.abs(Math.sin(G.runPhase))*0.09:0;
     if(G.mode==="title") bob=Math.sin(t*2.2)*0.035;
     G.squash=Math.max(0,G.squash-dt*6);
@@ -2576,7 +2700,7 @@ function poseAndCamera(dt){
   }
   // legs
   var swing=0;
-  if(G.mode==="playing"&&G.grounded&&!sliding) swing=Math.sin(G.runPhase)*(directAxis<0?(walkSpeed===0?0:.52):.85);
+  if(G.mode==="playing"&&G.grounded&&!sliding) swing=Math.sin(G.runPhase)*.85;
   else if(G.mode==="clear") swing=Math.sin(G.runPhase)*0.6;
   legs[0].rotation.x=swing; legs[3].rotation.x=swing;
   legs[1].rotation.x=-swing; legs[2].rotation.x=-swing;
@@ -2608,6 +2732,7 @@ function poseAndCamera(dt){
   if(magnetRing.visible) magnetRing.rotation.z-=dt*5;
   boostFlames.visible=G.boostT>0&&G.mode==="playing";
   if(boostFlames.visible) boostFlames.scale.set(1,1,0.85+Math.random()*0.5);
+  animateCat(dt,sliding);
 
   // fish idle spin (only near ones)
   for(var i=0;i<fishes.length;i++){
@@ -2676,7 +2801,11 @@ function poseAndCamera(dt){
     $("flash").style.opacity="0";
   }
 
-  var targetFov=G.mode==='title'?43:baseFov+(G.boostT>0&&G.mode==='playing'&&!REDUCED?7:0);if(snapCamera){camera.fov=targetFov;camera.updateProjectionMatrix()}
+  const front=readyBlend(),celebrate=G.mode==='clear'?sCurve(G.endT/.61):0;
+  const vertical=camera.aspect<.8;
+  const stageFov=baseFov+(G.boostT>0&&G.mode==='playing'&&!REDUCED?7:0);
+  const targetFov=G.mode==='title'?43:lerp(lerp(stageFov,vertical?46:43,front),vertical?52:46,celebrate);
+  if(snapCamera||front>0||celebrate>0){camera.fov=targetFov;camera.updateProjectionMatrix()}
   if(Math.abs(camera.fov-targetFov)>0.05){
     camera.fov=lerp(camera.fov,targetFov,1-Math.pow(0.001,dt));
     camera.updateProjectionMatrix();
@@ -2689,16 +2818,19 @@ function poseAndCamera(dt){
     if(camera.view&&camera.view.enabled)camera.clearViewOffset();
     var back=camera.aspect<0.8?9.15:8.45;
     var height=camera.aspect<0.8?5.3:4.9;
-    if(G.readyT>0){ back-=1.6; height-=1.7; }        // closer for the countdown
+    if(G.readyT>0&&!G.firstLook){back-=.65;height-=.5}
     if(G.boostT>0) back+=1.1;
     if(sliding&&!REDUCED)height-=.32;
-    if(directAxis<0&&!REDUCED){back+=.7;height+=.22}
     G.camDip=Math.max(0,G.camDip-dt*1.6);
     const follow=cameraFollow();
-    wantPos=new THREE.Vector3(glideViewX*follow,height-G.camDip,G.catZ+back);
-    wantLook=new THREE.Vector3(glideViewX*follow,1.15,G.catZ-11);
+    let cx=glideViewX*lerp(follow,1,front)*(1-celebrate),close=front+celebrate;
+    let distance=lerp(lerp(back,vertical?7.55:6.20,front),vertical?8.56:7.23,celebrate);
+    let eyeline=lerp(lerp(height-G.camDip,2.33,front),2.56,celebrate);
+    wantPos=new THREE.Vector3(cx,eyeline,G.catZ+distance);
+    wantLook=new THREE.Vector3(cx,lerp(1.15,1.71+(!vertical?.20:0)*celebrate,close),G.catZ+lerp(-11,.18,close));
   }
   var k=G.mode==="title"?1-Math.pow(0.001,dt):1-Math.pow(0.0000001,dt);
+  if(front>0||celebrate>0)k=1;
   if(snapCamera){k=1;snapCamera=false}camPos.lerp(wantPos,k); camLook.lerp(wantLook,k);
   // Keep the horizon level and the lateral camera offset synchronous.
   if(G.mode!=='title'){camPos.x=wantPos.x;camLook.x=wantLook.x}
@@ -2720,7 +2852,7 @@ function poseAndCamera(dt){
   sunHalo.position.copy(sunDisc.position);
   sunDisc.lookAt(camera.position);
   catLight.position.set(G.catX,2.6,G.catZ+1.2);
-  if(STAGES[G.stage].dark) catLight.intensity=13+Math.sin(t*7)*1.5+(G.boostT>0?8:0);extraPose(dt);
+  if(STAGES[G.stage].dark) catLight.intensity=(G.mode==="clear"||opening())?0:13+Math.sin(t*7)*1.5+(G.boostT>0?8:0);extraPose(dt);
 }
 
 /* ================= Main loop (fixed step) ================= */
@@ -3151,7 +3283,6 @@ function rememberHalf(){
 function revive(){if(!checkpoint||usedLife||G.mode!=='fail')return;
   audio();let p=checkpoint;usedLife=true;earned=prizeAtHalf;resetCat();clearFeedback();
   Object.assign(G,p.state,{mode:'playing',hearts:2,halfwayDone:true,invincible:1.75,noHit:false,readyT:2.1,readyCount:4});
-  furthestZ=G.catZ;
   fishes.forEach((f,i)=>{[f.taken,f.x,f.y,f.z]=p.fish[i];f.obj.visible=!f.taken;f.obj.position.set(f.x,f.y,f.z)});
   items.forEach((it,i)=>{it.taken=p.it[i];it.obj.visible=!it.taken});
   obstacles.forEach((o,i)=>{[o.checked,o.hit,o.crossed,o.obj.visible,o.destroyed]=p.obs[i];o.cued=false});
@@ -3170,7 +3301,7 @@ function cueTick(speed){
     let lane=G.lane,safe=[0,1,2].filter(l=>!obstacles.some(o=>o.z===next.z&&(o.wide||o.x===LANE_X[l]))).sort((a,b)=>Math.abs(a-lane)-Math.abs(b-lane));
     let best=safe[0];arrows=(best>lane?'→':'←').repeat(Math.max(1,Math.abs(best-lane)));
   }
-  $('cue').dataset.act=kind;$('cueText').textContent=kind==='dodge'?arrows+' 이동':kind==='jump'?(mobileInput?'탭 · 점프':'↑ 점프'):(mobileInput?'꾹 · 슬라이드':'↓ 슬라이드');
+  $('cue').dataset.act=kind;$('cueText').textContent=kind==='dodge'?arrows+' 이동':kind==='jump'?(mobileInput?'탭 · 점프':'↑ 점프'):(mobileInput?'아래로 · 슬라이드':'↓ 슬라이드');
   document.body.classList.add('prompting');if(!next.cued){SFX.cue(kind,next.x/4);next.cued=true}}
   let now=dt<(kind==='jump'?(mobileInput?.57:.5):kind==='slide'?(mobileInput?.68:.45):.66);
   $('cue').style.borderColor=now?'#ffe475':'#fff';$('cueBar').style.transform='scaleX('+clamp(dt,0,1)+')';
@@ -3183,7 +3314,9 @@ function finalRecord(score,before){let old=bestScore(),updated=!usedLife&&score>
 }
 var snapCamera=true, lastHome=false;
 function extraPose(dt){
-  let behind=G.mode==='title';portraitLight.intensity=behind?(STAGES[G.stage].dark?1.3:1.15):0;
+  let behind=G.mode==='title';let faceLight=behind?1:Math.max(readyBlend(),G.mode==='clear'?1:Math.abs(Math.sin(cat.rotation.y))*.66);
+  portraitLight.position.set(-2,4,G.catZ+(behind?-5:5));portraitLight.target=cat;
+  portraitLight.intensity=faceLight*(STAGES[G.stage].dark?1.75:1.24);
   farProps.forEach(o=>{let z=G.catZ-o.position.z;o.visible=behind?z<8:z>-15&&z<(lite?76:115)});
   if(lite)updateFishBatch(behind);else fishes.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!o.taken&&!behind&&z>-5&&z<75});
   items.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!o.taken&&!behind&&z>-6&&z<82});
@@ -3203,7 +3336,7 @@ function cameraHome(){
   let r=$('route'),top=r?r.getBoundingClientRect().top:innerHeight*.54;
   let centerY=portrait?clamp((top/innerHeight+.112)*.5,.255,.42):land?.605:.56;
   let percent=portrait?Math.min(.315,Math.max(.18,top/innerHeight-.145),.62*aspect):land?.39:.46;
-  const ang=.37+(REDUCED?0:Math.sin(G.time*.37)*.08);
+  const ang=REDUCED?0:Math.sin(G.time*.48)*.105;
   let d=1.95/(2*Math.tan(camera.fov*Math.PI/360)*percent)+.72;
   camera.setViewOffset(innerWidth,innerHeight,(.5-centerX)*innerWidth,(.5-centerY)*innerHeight,innerWidth,innerHeight);
   return [new THREE.Vector3(Math.sin(ang)*d,1.12+d*.195,-Math.cos(ang)*d-.35),new THREE.Vector3(0,1,-.35)];
