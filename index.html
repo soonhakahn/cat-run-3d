@@ -340,7 +340,7 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Got
 <button id="boostBtn" aria-label="파워 가속 발동">➤ 파워 가속 발동</button>
 
 <div id="pawFocus" aria-hidden="true" hidden><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
-<div id="moveLabel" hidden></div><div id="pawTip" hidden><b>고양이를 직접 터치하세요</b><br>↑ 전진 가속　↓ 후진　← → 이동<br><em>탭</em> 점프　·　<em>길게 누르기</em> 슬라이드</div>
+<div id="moveLabel" hidden></div><div id="pawTip" hidden><b>손을 떼지 않고 좌우로 끌어요</b><br>↑ 전진 가속　↓ 후진　짧게 밀면 한 칸<br><em>탭</em> 점프　·　<em>길게 누르기</em> 슬라이드</div>
 <div id="controls">
   <div class="dpad" role="group" aria-label="방향 조작 패드">
     <span class="dpadCenter" aria-hidden="true">◆</span>
@@ -647,7 +647,7 @@ var CAT_CENTER_Y=0.85;   // collection centre height above the cat's ground poin
 var container=document.getElementById("game");
 var lite=Math.min(innerWidth,innerHeight)<620||navigator.maxTouchPoints>1;
 var renderer;try{renderer=new THREE.WebGLRenderer({antialias:!lite,alpha:false,powerPreference:'high-performance'});}catch(_){let box=document.getElementById('errBox');box.style.display='block';box.textContent='3D 화면을 열 수 없어요. 링크를 최신 Safari 또는 Chrome에서 열어 주세요.';return;}
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lite?1.42:1.65));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,lite?1.32:1.65));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -662,7 +662,7 @@ var hemi=new THREE.HemisphereLight(0xdff2ff,0x8a7a5a,1.05); scene.add(hemi);
 var portraitLight=new THREE.DirectionalLight(0xfff1e3,1.6);portraitLight.position.set(-2,3,-5);scene.add(portraitLight);
 var sun=new THREE.DirectionalLight(0xfff2d8,2.4);
 sun.castShadow=true;
-sun.shadow.mapSize.set(lite?1024:2048,lite?1024:2048);sun.shadow.normalBias=.025;
+sun.shadow.mapSize.set(lite?768:2048,lite?768:2048);sun.shadow.normalBias=.025;
 sun.shadow.camera.left=-22; sun.shadow.camera.right=22;
 sun.shadow.camera.top=26; sun.shadow.camera.bottom=-14;
 sun.shadow.camera.near=1; sun.shadow.camera.far=90;
@@ -1098,6 +1098,31 @@ function makeFish(){
   halo.scale.set(1.25,1.25,1); halo.material.userData.own=true; g.add(halo);
   return g;
 }
+// One shared batch per component instead of five draw calls per collectible.
+var fishParts=null,fishStamp=new THREE.Object3D(),fishSprite=new THREE.Object3D(),fishMat4=new THREE.Matrix4();
+function makeFishBatch(){
+  fishParts=[];if(!lite)return;
+  let sample=makeFish();
+  sample.children.forEach((piece,index)=>{
+    piece.updateMatrix(); let geo=piece.geometry,mat=piece.material;
+    if(piece.isSprite){geo=new THREE.PlaneGeometry(1,1);mat=ownMat(new THREE.MeshBasicMaterial({map:glowTex,color:0xffc93f,opacity:.28,transparent:true,depthWrite:false}));piece.material.dispose()}
+    let batch=new THREE.InstancedMesh(geo,mat,fishes.length);batch.frustumCulled=false;batch.castShadow=false;batch.count=0;world.add(batch);
+    fishParts.push({batch,local:piece.matrix.clone(),halo:piece.isSprite});
+  });
+}
+function updateFishBatch(behind){
+  if(!lite)return;
+  let count=0;
+  if(!behind)for(const f of fishes){
+    let dz=G.catZ-f.z;if(f.taken||dz < -4||dz>55)continue;
+    fishStamp.position.copy(f.obj.position);fishStamp.rotation.y=f.obj.rotation.y;fishStamp.scale.setScalar(1.09);fishStamp.updateMatrix();
+    fishSprite.position.copy(f.obj.position);fishSprite.quaternion.copy(camera.quaternion);fishSprite.scale.setScalar(1.09);fishSprite.updateMatrix();
+    for(let part of fishParts){fishMat4.multiplyMatrices(part.halo?fishSprite.matrix:fishStamp.matrix,part.local);part.batch.setMatrixAt(count,fishMat4)}
+    count++;
+  }
+  for(let part of fishParts){part.batch.count=count;part.batch.visible=count>0;if(count)part.batch.instanceMatrix.needsUpdate=true}
+}
+
 var ITEM_INFO={
   boost:{icon:"➤",name:"파워 가속기",color:0xff5a3c,hint:"<b>➤ 파워 가속기</b>! 먹으면 보관돼요. 버튼이나 Shift 키로 발동!"},
   magnet:{icon:"∪",name:"생선 자석",color:0x9b6dd6,hint:"<b>∪ 생선 자석</b>! 먹으면 주변 생선이 끌려와요"},
@@ -1617,7 +1642,7 @@ function buildStage(idx){
 
   /* ---- obstacle / fish generation ---- */
   function addFish(x,y,z){
-    var f=makeFish(); f.position.set(x,y,z); world.add(f);
+    var f=lite?new THREE.Object3D():makeFish();f.position.set(x,y,z);if(!lite)world.add(f);
     fishes.push({obj:f,x:x,y:y,z:z,taken:false,phase:rng()*6.28});
   }
   function fishLine(lane,z0,n){
@@ -1711,7 +1736,7 @@ function buildStage(idx){
       x:LANE_X[ilane],z:iz,taken:false,phase:rng()*6.28});
   }
   fishLine(1,-(L-16),5);
-  sceneryBuild(idx);buildingLevel=false;
+  makeFishBatch();sceneryBuild(idx);buildingLevel=false;
   return {totalFish:fishes.length};
 }
 
@@ -1827,19 +1852,20 @@ function showHint(html,ms){
   clearTimeout(hintTimer);
   hintTimer=setTimeout(function(){hintEl.classList.remove("show");},ms||2200);
 }
+function setHudText(el,val){if(el.textContent!==val)el.textContent=val}
 function updateHUD(){
   var cfg=STAGES[G.stage];
-  $("stageSmall").textContent="STAGE "+(G.stage+1)+" / "+STAGES.length;
-  $("stageName").textContent=cfg.name;
+  setHudText($('stageSmall'),'STAGE '+(G.stage+1)+' / '+STAGES.length);
+  setHudText($('stageName'),cfg.name);
   var h="";
   for(var i=0;i<G.maxHearts;i++) h+= i<G.hearts ? "♥" : '<span class="off">♡</span>';
   if($('hearts').dataset.last!==h){$('hearts').dataset.last=h;$('hearts').innerHTML=h;}
-  $('fishCount').textContent=G.fish+'/'+fishGoal();$('fishPlate').classList.toggle('met',G.fish>=fishGoal());
+  setHudText($('fishCount'),G.fish+'/'+fishGoal());$('fishPlate').classList.toggle('met',G.fish>=fishGoal());
   if($('scoreLabel').dataset.last!==String(G.score)){$('scoreLabel').dataset.last=G.score;$('scoreLabel').innerHTML='점수 <b>'+fmt(G.score)+'</b>';}
   var p=clamp(-G.catZ/cfg.len,0,1);
   $("progressFill").style.width=(p*100)+"%";
   $("progressCat").style.left=(3+p*94)+"%";
-  $("distLabel").textContent="남은 거리 "+Math.max(0,Math.min(cfg.len,Math.ceil(cfg.len+G.catZ)))+"m";
+  setHudText($('distLabel'),'남은 거리 '+Math.max(0,Math.min(cfg.len,Math.ceil(cfg.len+G.catZ)))+'m');
   fxBoost.classList.toggle("on",G.boostT>0);
   if(G.boostT>0) $("fxBoostBar").style.width=clamp(G.boostT/G.boostMax*100,0,100)+"%";
   fxMagnet.classList.toggle("on",G.magnetT>0);
@@ -1847,12 +1873,12 @@ function updateHUD(){
   fxShield.classList.toggle("on",G.shield>0);
   fxCombo.classList.toggle("on",G.combo>=2&&G.mode==="playing");
   if(G.combo>=2){
-    $("comboCount").textContent="×"+G.combo;
+    setHudText($('comboCount'),'×'+G.combo);
     $("fxComboBar").style.width=clamp(G.comboT/2.8*100,0,100)+"%";
   }
   var showBoost=G.boostCharges>0&&G.mode==="playing"&&G.readyT<=0;
   boostBtn.classList.toggle("on",showBoost);
-  if(showBoost) boostBtn.textContent="➤ 파워 가속 발동 ×"+G.boostCharges;
+  if(showBoost)setHudText(boostBtn,'➤ 파워 가속 발동 ×'+G.boostCharges);
 }
 function resetCat(){resetDrive();
   G.lane=1; G.catX=0; G.catY=0; G.catZ=6; G.vy=0; G.grounded=true;
@@ -1938,7 +1964,7 @@ function settings(){sheet('게임 설정',`<div class="toggleRow"><b>전체 소�
  $('padToggle').onchange=e=>{data.pad=e.target.checked;applyPad();store()};
  $('motion').onchange=e=>{REDUCED=data.motion=e.target.checked;document.body.classList.toggle('reduce',REDUCED);G.shake=0;store()};$('coach').onchange=e=>{data.coach=e.target.checked;store()};
 }
-function guide(){sheet('달리는 법',`<p>생선을 따라 달려 결승선을 지나면 다음 길이 열려요.</p><div class="touchHelp"><b>고양이 위에서 시작하세요</b><br><strong>위로 끌기</strong> 전진 가속 · <strong>아래로 끌기</strong> 후진<br><strong>왼쪽 / 오른쪽 밀기</strong> 한 차선 이동<br><strong>짧게 탭</strong> 점프 · <strong>꾹 누르기</strong> 슬라이드<span>손을 떼면 다시 자동으로 달려요. 후진은 가장 멀리 간 곳에서 최대 15m까지예요. 같은 장애물과 생선은 한 번만 판정해요.</span></div><div class="howto"><div><span class="k">← →</span>높은 상자<br>옆으로 피하기</div><div><span class="k">↑ 점프</span>허들 · 물웅덩이<br>넘어가기</div><div><span class="k">↓ 슬라이드</span>현수막 아래<br>통과하기</div></div><ul><li><b>별 3개</b> · 완주, 하트 ${heartGoal()}개 이상, 생선 ${fishGoal()}마리 이상(55%)에 각각 별 하나를 받아요.</li><li><b>12콤보</b> · 2.8초 안에 다음 생선을 모아 한 판에 한 번 보호막을 얻어요. 이미 있다면 보너스 점수!</li><li><b>중간 지점</b> · 쉬움과 보통에서는 절반을 지나 실패하면 하트 2개로 한 번 이어달릴 수 있어요. 별은 받지만 최고 기록은 처음부터 완주할 때만 남아요.</li><li><b>아이템</b> · 가속은 모았다가 버튼 또는 Shift로 사용해요. 자석은 생선을 끌고, 방울은 충돌 한 번을 막아요. 하트는 체력 회복, 황금 생선은 기본 500점이에요.</li></ul><hr><div class="tiny soft">빈 곳을 위로 쓸면 점프, 아래로 쓸면 슬라이드해요.<br>오른쪽 방향 패드는 게임 설정에서 켤 수 있어요.<br>키보드 · 방향키 / WASD, 스페이스 점프, P 일시정지, M 소리, R 결과에서 재도전</div>`)}
+function guide(){sheet('달리는 법',`<p>생선을 따라 달려 결승선을 지나면 다음 길이 열려요.</p><div class="touchHelp"><b>고양이 위에서 시작하세요</b><br><strong>위로 끌기</strong> 전진 가속 · <strong>아래로 끌기</strong> 후진<br><strong>좌우로 끌기</strong> 손가락을 따라 자유롭게 이동<br><strong>짧게 밀기</strong> 한 차선 이동<br><strong>짧게 탭</strong> 점프 · <strong>꾹 누르기</strong> 슬라이드<span>손을 떼면 가까운 차선에 맞춰 자동으로 달려요. 후진은 가장 멀리 간 곳에서 최대 15m까지예요. 같은 장애물과 생선은 한 번만 판정해요.</span></div><div class="howto"><div><span class="k">← →</span>높은 상자<br>옆으로 피하기</div><div><span class="k">↑ 점프</span>허들 · 물웅덩이<br>넘어가기</div><div><span class="k">↓ 슬라이드</span>현수막 아래<br>통과하기</div></div><ul><li><b>별 3개</b> · 완주, 하트 ${heartGoal()}개 이상, 생선 ${fishGoal()}마리 이상(55%)에 각각 별 하나를 받아요.</li><li><b>12콤보</b> · 2.8초 안에 다음 생선을 모아 한 판에 한 번 보호막을 얻어요. 이미 있다면 보너스 점수!</li><li><b>중간 지점</b> · 쉬움과 보통에서는 절반을 지나 실패하면 하트 2개로 한 번 이어달릴 수 있어요. 별은 받지만 최고 기록은 처음부터 완주할 때만 남아요.</li><li><b>아이템</b> · 가속은 모았다가 버튼 또는 Shift로 사용해요. 자석은 생선을 끌고, 방울은 충돌 한 번을 막아요. 하트는 체력 회복, 황금 생선은 기본 500점이에요.</li></ul><hr><div class="tiny soft">빈 곳을 위로 쓸면 점프, 아래로 쓸면 슬라이드해요.<br>오른쪽 방향 패드는 게임 설정에서 켤 수 있어요.<br>키보드 · 방향키 / WASD, 스페이스 점프, P 일시정지, M 소리, R 결과에서 재도전</div>`)}
 function heartGoal(){return Math.max(2,G.maxHearts-1)}function fishGoal(){return Math.ceil(G.totalFish*.55)}
 function soundUI(){let b=$('soundBtn');b.innerHTML=icon(muted?'mute':'sound');b.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');if($('allSound'))$('allSound').textContent=muted?'꺼짐':'켜짐';if($('titleMute')){$('titleMute').innerHTML=b.innerHTML;$('titleMute').setAttribute('aria-label',b.getAttribute('aria-label'))}}
 function titleLayout(){let r=$('route');if(!r)return;let box=r.getBoundingClientRect();document.documentElement.style.setProperty('--wardrobe-bottom',(innerHeight-box.top+12)+'px');}
@@ -1955,7 +1981,7 @@ function showTitle(){
   <div class="levels">${Object.keys(DIFFS).map(k=>`<button data-diff="${k}" aria-pressed="${k===G.diff}" class="level ${k===G.diff?'sel':''}">${DIFFS[k].label}</button>`).join('')}</div>
   <div class="meta"><span class="hp">${'♥'.repeat(diff.hearts)}</span> 속도 ×${diff.speed} · 점수 ×${diff.score} · ${G.diff==='hard'?'이어달리기 없음':'중간 지점 1회'}</div>
   <button class="btn launch" id="startBtn">${icon('go')} ${sel+1}단계 달리기</button>
-  <div class="hintline"><span class="keytips"><b>← →</b> 이동　<b>↑</b> 점프　<b>↓</b> 슬라이드　<b>Shift</b> 가속</span><span class="phonetips"><strong>고양이 터치</strong> · ↑ 전진　↓ 후진　← → 이동<br>탭으로 점프 · 길게 눌러 슬라이드</span></div></section>`;
+  <div class="hintline"><span class="keytips"><b>← →</b> 이동　<b>↑</b> 점프　<b>↓</b> 슬라이드　<b>Shift</b> 가속</span><span class="phonetips"><strong>고양이 터치</strong> · ↑ 전진　↓ 후진　← → 연속 이동<br>탭으로 점프 · 길게 눌러 슬라이드</span></div></section>`;
   $('help').onclick=guide;$('settings').onclick=settings;$('wardrobe').onclick=wardrobe;$('titleMute').onclick=()=>{audio();setMuted(!muted);if(!muted)SFX.click()};soundUI();
   card.querySelectorAll('[data-course]').forEach(b=>b.onclick=()=>{G.stage=G.selected=+b.dataset.course;audio();SFX.select();buildStage(G.selected);resetCat();G.catZ=0;showTitle();store()});
   card.querySelectorAll('[data-diff]').forEach(b=>b.onclick=()=>{setDifficulty(b.dataset.diff);audio();SFX.select();showTitle();store()});
@@ -2122,68 +2148,140 @@ window.addEventListener("keydown",function(e){
     if(G.mode!=="playing"&&b&&!overlay.classList.contains("hidden")) b.click();
   }
 });
-/* Mobile gestures lock their meaning at touch-down, even while the cat is moving. */
+/* Mobile: continuous lateral drag with lane settling and short flicks. */
 var playCanvas=renderer.domElement, grab=null, directAxis=0, flickLeft=0,furthestZ=6,actionUntil=0,walkSpeed=0;
 var mobileInput=navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches||innerWidth<700;
 var pawFocus=$('pawFocus'),moveLabel=$('moveLabel'),pawTip=$('pawTip');
 var touchPos={x:0,y:0,rx:54,ry:72},projPaw=new THREE.Vector3(),pawTop=new THREE.Vector3(),pawBase=new THREE.Vector3();
 var swipeMin=16,holdDelay=220;
 function applyPad(){document.body.classList.toggle('directPlay',mobileInput);document.body.classList.toggle('padVisible',!!data.pad)}
-function flagAction(label,life){moveLabel.textContent=label;moveLabel.hidden=false;actionUntil=G.time+(life||.55)}
+function flagAction(label,life){setHudText(moveLabel,label);if(moveLabel.hidden)moveLabel.hidden=false;actionUntil=G.time+(life||.55)}
 function locatePaw(){
   if(G.mode!=='playing'){pawFocus.hidden=pawTip.hidden=moveLabel.hidden=true;return}
   camera.updateMatrixWorld();var w=innerWidth,h=innerHeight;
   let y=G.catY,sliding=G.slideT>0&&G.grounded;
-  pawTop.set(G.catX,y+(sliding?1.05:2.12),G.catZ-.66).project(camera);
-  pawBase.set(G.catX,y-.12,G.catZ+1.37).project(camera);
-  projPaw.set(G.catX+(sliding?.83:.75),y+.88,G.catZ+.12).project(camera);
+  pawTop.set(glideViewX,y+(sliding?1.05:2.12),G.catZ-.66).project(camera);
+  pawBase.set(glideViewX,y-.12,G.catZ+1.37).project(camera);
+  projPaw.set(glideViewX+(sliding?.83:.75),y+.88,G.catZ+.12).project(camera);
   let px=(1+(pawTop.x+pawBase.x)*.5)*w/2,py=(1-(pawTop.y+pawBase.y)*.5)*h/2;
   let rx=clamp(Math.abs((1+projPaw.x)*w/2-px)+26,52,113),ry=clamp(Math.abs(pawBase.y-pawTop.y)*h/4+23,56,149);
   touchPos.x=px;touchPos.y=py;touchPos.rx=rx;touchPos.ry=ry;
   let direct=mobileInput&&(!data.pad||grab?.onCat);
   let teach=direct&&data.coach&&G.catZ>-24&&!grab&&!directAxis;
   pawTip.hidden=!teach||!!data.pad||G.boostCharges>0;
-  pawFocus.hidden=!direct||!(teach||grab?.onCat||directAxis);
+  pawFocus.hidden=!direct||!!grab?.side||!(teach||grab?.onCat||directAxis);
   if(!pawFocus.hidden){pawFocus.style.transform='translate3d('+Math.round(px)+'px,'+Math.round(py)+'px,0)';let span=clamp(rx-4,46,84);pawFocus.style.setProperty('--pawx',Math.round(span)+'px');pawFocus.style.setProperty('--pawy',Math.round(clamp(ry-6,51,118))+'px');pawFocus.dataset.dir=grab?.kind||(directAxis===1?'front':directAxis===-1?'back':'')}
   if(directAxis)flagAction(directAxis===1?'전진 가속':walkSpeed===0?'후진 한계':'후진',.16);
   else if(grab?.kind==='slide')flagAction('슬라이드',.18);
   if(actionUntil<=G.time||G.readyT>0)moveLabel.hidden=true;
 }
 function stopGrab(resetAll){
-  if(grab)clearTimeout(grab.timer);grab=null;
+  if(grab){clearTimeout(grab.timer);settleHorizontal(grab,resetAll)}grab=null;if(resetAll)glideV=0;
   if(resetAll){directAxis=0;flickLeft=0;actionUntil=0;moveLabel.hidden=pawTip.hidden=pawFocus.hidden=true}
   else if(flickLeft<=0)directAxis=0;
 }
-function resetDrive(){stopGrab(true);furthestZ=6;walkSpeed=0;}
+function resetDrive(){stopGrab(true);glideAt=-1;glideViewX=0;glideV=0;furthestZ=6;walkSpeed=0;}
 function holdForSlide(t){
   if(t!==grab||t.kind||!t.onCat||G.mode!=='playing'||G.readyT>0)return;
-  t.kind='slide';actSlide();flagAction('슬라이드',.6);
+  t.kind='slide';t.sideSince=performance.now();actSlide();flagAction('슬라이드',.6);
+}
+/* The horizontal axis is sampled continuously. The physical position, not the
+   selected lane, determines whether the runner hits or collects anything. */
+var glideV=0,glideAt=0,glideViewX=0;
+function clampLane(value){return clamp(Math.round(value/2.2)+1,0,2)}
+function cameraFollow(){return mobileInput?(camera.aspect<.55?.36:camera.aspect<.85?.26:.15):.42}
+var guidePoint=new THREE.Vector3();
+function lanePixels(){
+  // Measured in CSS pixels, at the same depths as the touch target. Recompute
+  // only once per gesture so a jump or changing FOV cannot move the goal.
+  let shifted=glideViewX+2.2*(1-cameraFollow()),y=G.catY,z=G.catZ;
+  let top=guidePoint.set(shifted,y+(G.slideT>0&&G.grounded?1.05:2.12),z-.66).project(camera).x;
+  let base=guidePoint.set(shifted,y-.12,z+1.37).project(camera).x;
+  return clamp((2+top+base)*innerWidth/4-touchPos.x,42,Math.min(120,innerWidth*.26));
+}
+function lateralGoal(){return grab?.side?grab.aim:LANE_X[G.lane]}
+function laneSound(dir){if(G.time-glideAt>=.075){SFX.lane(dir);glideAt=G.time}}
+function readHorizontal(t,e){
+  const x=e.clientX;
+  if(!t.side){
+    clearTimeout(t.timer);t.side=true;t.startLane=G.lane;
+    t.lastX=t.anchorX;t.aim=G.catX;t.span=lanePixels();t.peak=0;t.sign=0;
+    t.sideStart=t.kind?t.sideSince:t.started;t.pureSide=!t.kind;t.sounded=G.lane;
+    t.reversed=false;t.turnX=t.anchorX;
+  }
+  let delta=x-t.lastX;if(!delta)return;
+  let dir=Math.sign(delta);
+  if(t.sign&&dir!==t.sign&&Math.abs(x-t.turnX)>4){t.reversed=true;t.sign=dir;t.turnX=x}
+  if(!t.sign)t.sign=dir;
+  if((x-t.turnX)*t.sign>0)t.turnX=x;
+  if(t.pureSide)t.kind=t.sign<0?'left':'right';
+  t.peak=Math.max(t.peak,Math.abs(x-t.anchorX));
+  // Integrate deltas even at the rail: dragging back is immediate, with no dead travel.
+  t.aim=clamp(t.aim+delta*2.2/t.span,-2.2,2.2);
+  t.lastX=x;
+  let slot=clampLane(t.aim);
+  if(slot!==G.lane&&Math.abs(t.aim-LANE_X[G.lane])>1.16){
+    G.lane=slot;
+    if(slot!==t.sounded){laneSound(Math.sign(slot-t.sounded));t.sounded=slot}
+  }
+}
+function settleHorizontal(t,aborted){
+  if(!t?.side)return;
+  let goal=clampLane(aborted?G.catX:t.aim),dx=t.lastX-t.anchorX;
+  // A brief, deliberate swipe is still a single lane action. A long sweep or
+  // backtrack resolves to the nearest lane without flicking a second time.
+  if(!aborted&&t.pureSide&&!t.reversed&&performance.now()-t.sideStart<225&&Math.abs(dx)>=14&&t.peak<t.span*1.33){
+    goal=clamp(t.startLane+Math.sign(dx),0,2);
+  }
+  if(!aborted&&goal!==t.sounded)laneSound(Math.sign(goal-t.sounded));
+  G.lane=goal;if(aborted||glideV*(LANE_X[goal]-G.catX)<0)glideV=0;
+}
+function steerX(seconds,commit){
+  const target=lateralGoal(),x=G.catX,delta=target-x;
+  if(seconds<=0)return x;
+  let nextX,velocity;
+  if(grab?.side){
+    // Under the finger: low latency, with a cap for a large single event.
+    const d=clamp(delta*(-Math.expm1(-seconds*72)),-seconds*34,seconds*34);
+    nextX=x+d;velocity=d/seconds;
+  }else{
+    // Exact critically damped solution. Cancel old momentum on a reversal.
+    const rate=35, v=delta*glideV>0?glideV:0, b=v-rate*delta, e=Math.exp(-rate*seconds);
+    nextX=target+(-delta+b*seconds)*e;velocity=(v-rate*b*seconds)*e;
+    if((nextX-target)*delta>=0||Math.abs(target-nextX)<.004){nextX=target;velocity=0}
+  }
+  nextX=clamp(nextX,-2.2,2.2);
+  if(commit){G.catX=nextX;glideV=velocity}
+  return nextX;
 }
 function dragAction(e){
-  let t=grab;if(!t||e.pointerId!==t.id||G.mode!=='playing'||G.readyT>0)return;
-  let dx=e.clientX-t.x,dy=e.clientY-t.y,ax=Math.abs(dx),ay=Math.abs(dy);
-  if(t.kind==='front'||t.kind==='back'){
-    if(ay>=swipeMin&&Math.sign(dy)===directAxis){directAxis=-directAxis;t.kind=directAxis>0?'front':'back';flickLeft=.18;}
+  const t=grab;if(!t||t.id!==e.pointerId||G.mode!=='playing'||G.readyT>0)return;
+  const dx=e.clientX-t.x,dy=e.clientY-t.y,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(t.side&&t.pureSide){readHorizontal(t,e);return}
+  if(t.kind==='front'||t.kind==='back'||t.kind==='slide'){
+    if(t.kind!=='slide'&&ay>=swipeMin&&Math.sign(dy)===directAxis){directAxis=-directAxis;t.kind=directAxis>0?'front':'back';flickLeft=.18}
+    if(t.side||Math.abs(e.clientX-t.anchorX)>=12)readHorizontal(t,e);
     return;
   }
-  if(t.kind||Math.max(ax,ay)<(t.onCat?swipeMin:22))return;
+  if(t.kind)return;
+  if(ax>=8&&ax>=ay*1.05){readHorizontal(t,e);return}
+  if(ay<(t.onCat?swipeMin:22)||ax>ay)return;
   clearTimeout(t.timer);
-  if(ax>=ay){
-    t.kind=dx<0?'left':'right';let prev=G.lane;dx<0?actLeft():actRight();
-    if(mobileInput)flagAction(prev===G.lane?'차선 끝':dx<0?'왼쪽 이동':'오른쪽 이동',.42);
-  }else if(t.onCat){
+  t.anchorX=e.clientX;t.sideSince=performance.now();
+  if(t.onCat){
     directAxis=dy<0?1:-1;t.kind=directAxis>0?'front':'back';flickLeft=.22;
     if(directAxis<0){noiseHit(.17,.046,'bandpass',900,260);tone(315,176,.14,'sine',.048)}
     else{noiseHit(.2,.043,'bandpass',540,1550);tone(250,465,.14,'sine',.044)}
   }else{t.kind=dy<0?'jump':'slide';dy<0?actJump():actSlide();if(mobileInput)flagAction(dy<0?'점프':'슬라이드',.45)}
 }
+
 playCanvas.addEventListener('pointerdown',function(e){
   if(e.isPrimary===false||e.button!==0||grab||G.mode!=='playing'||G.readyT>0)return;
   e.preventDefault();audio();if(e.pointerType==='touch'&&!mobileInput){mobileInput=true;applyPad()}
   let x=e.clientX,y=e.clientY,p=touchPos;
   let onCat=(mobileInput||e.pointerType==='touch')&&Math.abs(x-p.x)<=p.rx&&Math.abs(y-p.y)<=p.ry;
   directAxis=0;flickLeft=0;
-  let t=grab={id:e.pointerId,x:x,y:y,onCat:onCat,kind:'',started:performance.now(),timer:0};
+  let t=grab={id:e.pointerId,x:x,y:y,onCat:onCat,kind:'',started:performance.now(),timer:0,anchorX:x,sideSince:performance.now(),side:false};
   if(onCat)t.timer=setTimeout(()=>holdForSlide(t),holdDelay);
   try{playCanvas.setPointerCapture(e.pointerId)}catch(_){}
 });
@@ -2282,7 +2380,7 @@ function step(dt){
         G.readyCount=count; $("countBig").textContent=count; SFX.count();
       }
       if(!G.grounded)G.runPhase+=0;else G.runPhase+=dt*10;
-      if(!G.resumeLock)G.catX=lerp(G.catX,LANE_X[G.lane],1-Math.pow(0.0001,dt));
+      if(!G.resumeLock)steerX(dt,true);
       if(G.readyT<=0){
         $("countBig").textContent="출발!";
         $("countSmall").textContent="";
@@ -2333,8 +2431,7 @@ function step(dt){
       }
     }
     // lane
-    G.catX=lerp(G.catX,LANE_X[G.lane],1-Math.pow(0.0001,dt));
-    if(Math.abs(G.catX-LANE_X[G.lane])<0.01)G.catX=LANE_X[G.lane];
+    steerX(dt,true);
     // jump / gravity
     if(!G.grounded){
       var fallVy=G.vy;
@@ -2361,7 +2458,7 @@ function step(dt){
       var depth=o.type==="puddle"?1.15:0.68;
       if(!o.crossed&&Math.abs(dz)<depth){
         o.crossed=true;
-        var overlap=o.wide||Math.abs(G.catX-o.x)<0.98;
+        var overlap=o.wide||Math.abs(G.catX-o.x)<.98||(Math.abs(G.catX-o.x)<=1.22&&o.x===LANE_X[clampLane(G.catX)]&&obstacles.some(other=>other!==o&&other.z===o.z&&Math.abs(G.catX-other.x)<=1.22));
         if(overlap&&G.boostT>0){
           o.checked=true; o.destroyed=true;o.obj.visible=false; G.passed++;
           addScore(30,"✦ 파괴!");
@@ -2408,7 +2505,7 @@ function step(dt){
         G.combo++; G.comboT=2.8; G.comboMax=Math.max(G.comboMax,G.combo);
         addScore(100+Math.min(G.combo-1,10)*10,
           G.combo%5===0?"✦ 콤보 ×"+G.combo:null);
-        SFX.fish(G.combo);comboReward(); updateHUD();
+        SFX.fish(G.combo);comboReward();
         burst(f.x,f.y,f.z,[0xffc93f,0xfff3c4,0xff9f43],10,3.5);
       }
     }
@@ -2432,7 +2529,7 @@ function step(dt){
       G.finalDone=true; SFX.finalStretch();
       showHint(" <b>결승이 보여요!</b> 마지막 스퍼트",1900);
     }
-    updateHUD();
+    if(G.catZ<=-cfg.len)updateHUD();
     // finish
     if(G.catZ<=-cfg.len){
       stopGrab(true);G.mode="clear"; G.endT=0; G.windOn=false; setBoostWind(false); SFX.clear();
@@ -2458,14 +2555,16 @@ function step(dt){
 var camPos=new THREE.Vector3(5,3,-7), camLook=new THREE.Vector3(0,1,0);
 function poseAndCamera(dt){
   var t=G.time;
-  cat.position.set(G.catX,G.catY,G.catZ);
+  glideViewX=G.mode==='playing'?steerX(Math.min(Math.max(acc||0,0),1/60),false):G.catX;
+  cat.position.set(glideViewX,G.catY,G.catZ);
   var sliding=G.slideT>0&&G.grounded&&G.mode==="playing";
   if(G.mode!=="fail"){
     var targetPitch=directAxis===1?-.075:directAxis===-1?.08:0, targetY=0;
     if(sliding){ targetPitch=-0.62; targetY=-0.34; }
     else if(!G.grounded&&G.mode==="playing"){ targetPitch=clamp(-G.vy*0.022,-0.28,0.3); }
     catBody.rotation.x=lerp(catBody.rotation.x,targetPitch,1-Math.pow(0.000001,dt));
-    catBody.rotation.z=lerp(catBody.rotation.z,clamp((LANE_X[G.lane]-G.catX)*-0.14,-0.3,0.3),1-Math.pow(0.0001,dt));
+    catBody.rotation.z=lerp(catBody.rotation.z,REDUCED?0:clamp(-glideV*.010,-.16,.16),1-Math.exp(-dt*17));
+    catBody.rotation.y=lerp(catBody.rotation.y,REDUCED?0:clamp(-glideV*.009,-.15,.15),1-Math.exp(-dt*20));
     var bob=(G.mode==="playing"&&G.grounded&&!sliding)?Math.abs(Math.sin(G.runPhase))*0.09:0;
     if(G.mode==="title") bob=Math.sin(t*2.2)*0.035;
     G.squash=Math.max(0,G.squash-dt*6);
@@ -2487,7 +2586,7 @@ function poseAndCamera(dt){
   }
   if(sliding){ legs.forEach(function(l){l.rotation.x=-1.25;}); }
   // blob shadow tracks the ground under the cat, shrinking as it jumps
-  blobShadow.position.x=G.catX; blobShadow.position.z=G.catZ+0.1;
+  blobShadow.position.x=glideViewX; blobShadow.position.z=G.catZ+0.1;
   var blobScale=clamp(1-G.catY*0.17,0.42,1);
   blobShadow.scale.set(blobScale,blobScale*1.45,1);
   blobShadow.material.opacity=clamp(0.3-G.catY*0.065,0.1,0.3);
@@ -2595,11 +2694,14 @@ function poseAndCamera(dt){
     if(sliding&&!REDUCED)height-=.32;
     if(directAxis<0&&!REDUCED){back+=.7;height+=.22}
     G.camDip=Math.max(0,G.camDip-dt*1.6);
-    wantPos=new THREE.Vector3(G.catX*0.55,height-G.camDip,G.catZ+back);
-    wantLook=new THREE.Vector3(G.catX*0.72,1.15,G.catZ-11);
+    const follow=cameraFollow();
+    wantPos=new THREE.Vector3(glideViewX*follow,height-G.camDip,G.catZ+back);
+    wantLook=new THREE.Vector3(glideViewX*follow,1.15,G.catZ-11);
   }
   var k=G.mode==="title"?1-Math.pow(0.001,dt):1-Math.pow(0.0000001,dt);
   if(snapCamera){k=1;snapCamera=false}camPos.lerp(wantPos,k); camLook.lerp(wantLook,k);
+  // Keep the horizon level and the lateral camera offset synchronous.
+  if(G.mode!=='title'){camPos.x=wantPos.x;camLook.x=wantLook.x}
   camera.position.copy(camPos);
   if(G.shake>0&&!REDUCED){
     G.shake-=dt;
@@ -2607,13 +2709,7 @@ function poseAndCamera(dt){
     camera.position.y+=(Math.random()-0.5)*G.shake*0.45;
   }
   camera.lookAt(camLook);
-  if(dt>0){
-    var instVel=(G.catX-G.prevCatX)/dt;
-    G.lateralVel=lerp(G.lateralVel,instVel,1-Math.pow(0.001,dt));
-  }
-  G.prevCatX=G.catX;
-  if(G.mode==="playing"&&!REDUCED)
-    camera.rotateZ(clamp(-G.lateralVel*0.011,-0.055,0.055));
+  G.prevCatX=G.catX;G.lateralVel=glideV;
   // sun, sky and lights follow the cat
   sun.position.set(G.catX+13,22,G.catZ+7);
   sun.target.position.set(G.catX,0,G.catZ-8);
@@ -3089,14 +3185,14 @@ var snapCamera=true, lastHome=false;
 function extraPose(dt){
   let behind=G.mode==='title';portraitLight.intensity=behind?(STAGES[G.stage].dark?1.3:1.15):0;
   farProps.forEach(o=>{let z=G.catZ-o.position.z;o.visible=behind?z<8:z>-15&&z<(lite?76:115)});
-  fishes.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!o.taken&&!behind&&z>-5&&z<(lite?55:75)});
+  if(lite)updateFishBatch(behind);else fishes.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!o.taken&&!behind&&z>-5&&z<75});
   items.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!o.taken&&!behind&&z>-6&&z<82});
   obstacles.forEach(o=>{let z=G.catZ-o.z;o.obj.visible=!behind&&!o.destroyed&&!(o.checked&&z>0)&&z>-7&&z<90;o.marker.visible=!behind&&!o.checked&&z>0&&z<90});
   locatePaw();sceneryTick(dt);let play=G.mode==='playing'&&G.readyT<=0;
   ring3d.visible=play&&!G.grounded;
   if(ring3d.visible){let fall=(G.vy+Math.sqrt(G.vy*G.vy+2*GRAVITY*G.catY))/GRAVITY;
     let cfg=STAGES[G.stage],v=cfg.speed*G.speedMul*(1+clamp(-G.catZ/cfg.len,0,1)*.16)*G.slow;
-    ring3d.position.set(LANE_X[G.lane],.077,G.catZ-(directAxis?walkSpeed*fall:v*(fall+Math.min(fall,Math.max(0,G.boostT))*.65)));
+    ring3d.position.set(lateralGoal(),.077,G.catZ-(directAxis?walkSpeed*fall:v*(fall+Math.min(fall,Math.max(0,G.boostT))*.65)));
     ring3d.material.color.setHex(obstacles.some(o=>Math.abs(o.z-ring3d.position.z)<1.25&&(o.wide||o.x===LANE_X[G.lane]))?0xff5140:0x0fc8bb);
   }
   if(!play){liveCue=null;document.body.classList.remove('prompting')}
@@ -3129,6 +3225,7 @@ function frame(now){
       var stepDt=1/60, n=0;
       while(acc>=stepDt&&n<6){ step(stepDt); acc-=stepDt; n++; }
       if(n===6)acc=0;
+      if(n&&G.mode==='playing'&&G.readyT<=0)updateHUD();
       poseAndCamera(dt);
       updateParticles(dt);
     }
