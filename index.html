@@ -311,6 +311,21 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Got
 #podiumText{display:inline-block;padding:8px 17px 5px;border-radius:0 0 15px 15px;background:#ffdb6b;color:#113545;font:clamp(16px,2.5vh,22px)/1.15 var(--round)}
 @media(max-height:540px) and (orientation:landscape){#countdown{left:22%;width:38vw;top:51%}#countdown .big{font-size:clamp(42px,15vh,72px)}#countdown .small{font-size:12px;max-width:33vw}#podium{top:max(3.8vh,env(safe-area-inset-top));min-width:154px}#podium .ribbon{font-size:21px;border-width:2px}#podiumText{font-size:14px;padding:6px 12px 3px}}
 
+#petZone[hidden],#petLayer[hidden],#petDone[hidden],#petHint[hidden],#petHand[hidden]{display:none!important}
+#petZone,#petLayer,#petDone{position:fixed;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#petZone{z-index:10;left:0;top:0;padding:0;border:none;background:transparent;border-radius:50%;cursor:grab;touch-action:none;outline-offset:3px;transform-origin:0 0}
+#petZone:active{cursor:grabbing}#petZone:focus-visible{outline:3px dashed #ffeb99}
+#petLayer{inset:0;z-index:17;pointer-events:none;overflow:hidden}
+#petHand,#petHint,#petJoy svg{position:absolute;left:0;top:0;pointer-events:none}
+#petHand{width:164px;height:108px;transform-origin:0 0;filter:drop-shadow(0 2px 1px #35254130);will-change:transform,opacity}
+#petJoy svg{width:30px;height:30px;transform-origin:0 0;filter:drop-shadow(0 2px 2px #81364833)}
+#petHint{display:flex;justify-content:center;align-items:center;gap:5px;border-radius:18px;color:#154359;background:#fffdf3f5;border:1px solid #ffffff;white-space:nowrap;padding:6px 12px;font:clamp(13px,1.85vh,17px)/1.2 var(--round);box-shadow:0 2px 0 #16344830,0 4px 12px #1939541f}
+#petHint.above:after{content:'';position:absolute;bottom:-5px;left:calc(50% - 5px);width:10px;height:10px;background:#fffdf3;transform:rotate(45deg);box-shadow:2px 2px #16344820}
+#petHint.love{color:#9c3657;background:#ffeff2;border-color:#fff}#petHint.love:after{background:#ffeff2}
+#petDone{z-index:18;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));font:16px/1.1 var(--round);padding:12px 16px;color:white;background:#133c50e8;border-radius:21px;box-shadow:0 3px 0 #0d2735a1;border:1px solid #ffffff78}#petDone span{margin-left:4px}
+@media(max-height:560px){#petHint{font-size:12px;padding:4px 8px}#petDone{font-size:14px;padding:9px 14px}}
+#petHint.beside{font-size:13px;padding:5px 8px;gap:3px}#petHint.beside svg{width:13px;height:13px}#petHint.beside:after{left:auto;right:-4px;top:calc(50% - 4px);width:8px;height:8px;box-shadow:2px -1px #16344816}
+
 </style>
 </head>
 <body>
@@ -350,6 +365,35 @@ body{color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,'Apple SD Got
 <div id="popups"></div>
 
 <button id="boostBtn" aria-label="파워 가속 발동">➤ 파워 가속 발동</button>
+
+<button id="petZone" type="button" aria-label="고양이 머리 쓰다듬기" hidden></button>
+<div id="petLayer" hidden aria-hidden="true">
+  <div id="petHint"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 21Q.5 13 .9 7.6A5.8 5.8 0 0 1 12 5.8 5.8 5.8 0 0 1 23.1 7.6Q23.5 13 12 21Z" fill="#F6617C"/></svg><span id="petWords">머리를 쓰다듬어 주세요</span></div>
+  <div id="petJoy"></div>
+  <svg id="petHand" viewBox="0 0 164 108" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="skinLight" x1=".36" y1="0" x2=".45" y2="1"><stop stop-color="#fff1d3"/><stop offset=".58" stop-color="#ffd7ae"/><stop offset="1" stop-color="#f6a581"/></linearGradient>
+      <linearGradient id="petCuff" x1=".12" y1=".15" x2=".88" y2=".92"><stop stop-color="#82e9d2"/><stop offset=".45" stop-color="#3bc4b6"/><stop offset="1" stop-color="#168796"/></linearGradient>
+      <radialGradient id="rubShadow"><stop stop-color="#392540" stop-opacity=".27"/><stop offset="1" stop-color="#392540" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="55" cy="91" rx="43" ry="8" fill="url(#rubShadow)"/>
+    <g stroke-linecap="round" stroke-linejoin="round">
+      <path d="M95 30Q83 27 69 32L34 45Q24 50 16 62L7 76C1 87 12 92 20 85L31 74L25 84C20 95 34 102 41 93L47 86C43 97 56 103 63 94L74 81C80 78 85 74 92 70Q103 65 108 54L128 44L112 21Z" fill="url(#skinLight)" stroke="#673d3b" stroke-width="3.5"/>
+      <path d="M29 77L40 64Q45 59 61 54M47 87L54 76Q59 68 72 64" fill="none" stroke="#bd7255" stroke-width="2.7"/>
+      <path d="M60 83Q69 72 83 63L97 67L77 81Q70 88 60 83Z" fill="#d77a58" opacity=".48"/>
+      <path d="M102 56Q95 74 80 77L62 80C52 81 50 70 59 66L73 61Q77 53 83 50" stroke="#703f3b" stroke-width="3.3" fill="url(#skinLight)"/>
+      <path d="M60 68Q52 74 62 76L69 74L66 67Z" stroke="#ed9d82" stroke-width="1.4" fill="#ffddd2"/>
+      <path d="M26 56Q33 47 48 43L70 35Q78 32 86 34" fill="none" stroke="#fffaf0" stroke-width="4.6" opacity=".84"/>
+      <path d="M9 80L14 73M29 88L33 82M51 90L54 86" stroke-width="4" stroke="#ffe5d4"/>
+      <path d="M101 20L136 6Q147 6 155 24Q163 43 156 53L124 70Q113 73 102 53Q93 33 101 20Z" fill="url(#petCuff)" stroke="#1c4a5b" stroke-width="3.6"/>
+      <path d="M101 19L112 15Q118 13 121 21L139 59Q141 65 134 69L123 74Q116 77 112 70L94 32Q90 24 101 19Z" fill="url(#petCuff)" stroke="#1c4a5b" stroke-width="3.4"/>
+      <path d="M99 29L114 22M103 38L118 31M107 47L122 40M111 56L126 49M116 66L131 59" stroke-width="3" stroke="#116779" opacity=".56"/>
+      <path d="M100 23L112 18M127 13L138 9" stroke-width="3.6" stroke="#e1fff0"/>
+      <g transform="translate(140 33) rotate(-26)" fill="#fff1ac"><path d="M-6 4Q0 -7 6 4Q10 12 0 9Q-10 12 -6 4Z"/><ellipse cx="-6.8" cy="-3.5" rx="2.2" ry="3.1"/><ellipse cx="0" cy="-6.5" rx="2.4" ry="3.2"/><ellipse cx="6.8" cy="-3.5" rx="2.2" ry="3.1"/></g>
+    </g>
+  </svg>
+</div>
+<button type="button" id="petDone" hidden>결과 보기 <span aria-hidden="true">›</span></button>
 
 <div id="pawFocus" aria-hidden="true" hidden><i class="f"></i><i class="b"></i><i class="l"></i><i class="r"></i></div>
 <div id="moveLabel" hidden></div><div id="pawTip" hidden><b>손을 떼지 않고 좌우로 끌어요</b><br>↑ 가속　↓ 슬라이드　좌우로 짧게 밀면 한 칸<br><em>탭</em> 점프　·　<em>길게 누르기</em> 슬라이드</div>
@@ -1990,7 +2034,7 @@ function settings(){sheet('게임 설정',`<div class="toggleRow"><b>전체 소�
  $('padToggle').onchange=e=>{data.pad=e.target.checked;applyPad();store()};
  $('motion').onchange=e=>{REDUCED=data.motion=e.target.checked;document.body.classList.toggle('reduce',REDUCED);G.shake=0;store()};$('coach').onchange=e=>{data.coach=e.target.checked;store()};
 }
-function guide(){sheet('달리는 법',`<p>생선을 따라 달려 결승선을 지나면 다음 길이 열려요.</p><div class="touchHelp"><b>고양이 위에서 시작하세요</b><br><strong>위로 밀기</strong> 가속 · <strong>아래로 밀기</strong> 슬라이드<br><strong>좌우로 끌기</strong> 손가락을 따라 자유롭게 이동<br><strong>짧게 밀기</strong> 한 차선 이동<br><strong>짧게 탭</strong> 점프 · <strong>꾹 누르기</strong> 슬라이드<span>손을 떼면 가까운 차선에 맞춰 자동으로 달려요.</span></div><div class="howto"><div><span class="k">← →</span>높은 상자<br>옆으로 피하기</div><div><span class="k">↑ 점프</span>허들 · 물웅덩이<br>넘어가기</div><div><span class="k">↓ 슬라이드</span>현수막 아래<br>통과하기</div></div><ul><li><b>별 3개</b> · 완주, 하트 ${heartGoal()}개 이상, 생선 ${fishGoal()}마리 이상(55%)에 각각 별 하나를 받아요.</li><li><b>12콤보</b> · 2.8초 안에 다음 생선을 모아 한 판에 한 번 보호막을 얻어요. 이미 있다면 보너스 점수!</li><li><b>중간 지점</b> · 쉬움과 보통에서는 절반을 지나 실패하면 하트 2개로 한 번 이어달릴 수 있어요. 별은 받지만 최고 기록은 처음부터 완주할 때만 남아요.</li><li><b>아이템</b> · 가속은 모았다가 버튼 또는 Shift로 사용해요. 자석은 생선을 끌고, 방울은 충돌 한 번을 막아요. 하트는 체력 회복, 황금 생선은 기본 500점이에요.</li></ul><hr><div class="tiny soft">빈 곳을 위로 쓸면 점프, 아래로 쓸면 슬라이드해요.<br>오른쪽 방향 패드는 게임 설정에서 켤 수 있어요.<br>키보드 · 방향키 / WASD, 스페이스 점프, P 일시정지, M 소리, R 결과에서 재도전</div>`)}
+function guide(){sheet('달리는 법',`<p>생선을 따라 달려 결승선을 지나면 다음 길이 열려요.</p><p><b>머리 쓰다듬기</b> · 첫 화면과 출발 전, 결승선에서 고양이 머리를 톡 누르거나 부드럽게 문질러 보세요. 손을 떼면 게임이 이어져요.</p><div class="touchHelp"><b>고양이 위에서 시작하세요</b><br><strong>위로 밀기</strong> 가속 · <strong>아래로 밀기</strong> 슬라이드<br><strong>좌우로 끌기</strong> 손가락을 따라 자유롭게 이동<br><strong>짧게 밀기</strong> 한 차선 이동<br><strong>짧게 탭</strong> 점프 · <strong>꾹 누르기</strong> 슬라이드<span>손을 떼면 가까운 차선에 맞춰 자동으로 달려요.</span></div><div class="howto"><div><span class="k">← →</span>높은 상자<br>옆으로 피하기</div><div><span class="k">↑ 점프</span>허들 · 물웅덩이<br>넘어가기</div><div><span class="k">↓ 슬라이드</span>현수막 아래<br>통과하기</div></div><ul><li><b>별 3개</b> · 완주, 하트 ${heartGoal()}개 이상, 생선 ${fishGoal()}마리 이상(55%)에 각각 별 하나를 받아요.</li><li><b>12콤보</b> · 2.8초 안에 다음 생선을 모아 한 판에 한 번 보호막을 얻어요. 이미 있다면 보너스 점수!</li><li><b>중간 지점</b> · 쉬움과 보통에서는 절반을 지나 실패하면 하트 2개로 한 번 이어달릴 수 있어요. 별은 받지만 최고 기록은 처음부터 완주할 때만 남아요.</li><li><b>아이템</b> · 가속은 모았다가 버튼 또는 Shift로 사용해요. 자석은 생선을 끌고, 방울은 충돌 한 번을 막아요. 하트는 체력 회복, 황금 생선은 기본 500점이에요.</li></ul><hr><div class="tiny soft">빈 곳을 위로 쓸면 점프, 아래로 쓸면 슬라이드해요.<br>오른쪽 방향 패드는 게임 설정에서 켤 수 있어요.<br>키보드 · 방향키 / WASD, 스페이스 점프, P 일시정지, M 소리, R 결과에서 재도전</div>`)}
 function heartGoal(){return Math.max(2,G.maxHearts-1)}function fishGoal(){return Math.ceil(G.totalFish*.55)}
 function soundUI(){let b=$('soundBtn');b.innerHTML=icon(muted?'mute':'sound');b.setAttribute('aria-label',muted?'소리 켜기':'소리 끄기');if($('allSound'))$('allSound').textContent=muted?'꺼짐':'켜짐';if($('titleMute')){$('titleMute').innerHTML=b.innerHTML;$('titleMute').setAttribute('aria-label',b.getAttribute('aria-label'))}}
 function titleLayout(){let r=$('route');if(!r)return;let box=r.getBoundingClientRect();document.documentElement.style.setProperty('--wardrobe-bottom',(innerHeight-box.top+12)+'px');}
@@ -2395,10 +2439,11 @@ function onItem(it){
 }
 function step(dt){
   var cfg=STAGES[G.stage];
-  G.time+=dt;
+  G.time+=dt;petTick(dt);
   if(G.mode==="playing"){
     if(G.goT>0){ G.goT-=dt; if(G.goT<=0) countdownEl.classList.remove("show"); }
     if(G.readyT>0){  // 3-2-1 countdown: cat runs on the spot, lane changes allowed
+      if(G.firstLook&&petShouldWait())return;
       G.readyT-=dt;
       var count=Math.max(1,Math.ceil(G.readyT/0.7));
       if(count!==G.readyCount){
@@ -2579,7 +2624,147 @@ const podium=$('podium'),finishNotes=[523.25,659.25,783.99,1046.5];
 function sCurve(v){v=clamp(v,0,1);return v*v*(3-2*v)}
 function opening(){return G.mode==='playing'&&G.firstLook&&G.readyT>0}
 function readyBlend(){return opening()?1-sCurve((1.25-G.readyT)/1.13):0}
+// Petting belongs only to the three face-to-face shots, never to the running controls.
+const petZone=$('petZone'),petLayer=$('petLayer'),petHand=$('petHand'),petHint=$('petHint'),petWords=$('petWords'),petDone=$('petDone');
+const pet={id:null,active:false,hold:0,warm:0,mix:0,stroke:0,side:0,down:0,clock:0,still:0,cx:0,cy:0,r:0,beats:0,until:0,phase:'',tick:0};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetPet()});
+const petVec=new THREE.Vector3(),petHearts=[];
+for(let i=0;i<6;i++){
+  const node=document.createElementNS('http://www.w3.org/2000/svg','svg');node.setAttribute('viewBox','0 0 32 32');
+  node.innerHTML=i%3===2?'<path d="M16 1Q17 14 29 16Q17 18 16 31Q14 18 3 16Q14 14 16 1Z" fill="#ffe261" stroke="#fff8d6" stroke-width="2"/>':'<path d="M16 29Q1 19 2 10C3 1 13 2 16 8C19 2 29 1 30 10Q31 19 16 29Z" fill="'+(i%2?'#ff87a1':'#fa5576')+'" stroke="#fff6ec" stroke-width="2" stroke-linejoin="round"/><path d="M6 12Q6 7 10 8" fill="none" stroke="#ffedf4" stroke-width="2.8" stroke-linecap="round"/>';
+  node.style.display='none';$('petJoy').appendChild(node);petHearts.push({node,life:-1});
+}
+let purrBuffer=null,purrVoice=null;
+function hushPet(){
+  const p=purrVoice;if(!p)return;purrVoice=null;
+  const t=AC.currentTime;p.vol.gain.cancelScheduledValues(t);p.vol.gain.setTargetAtTime(.00001,t,.055);p.src.stop(t+.24);
+}
+function playPurr(){
+  if(purrVoice||muted||!data.effects||document.hidden)return;
+  const ac=audio();if(!ac||!sfxGain)return;
+  if(!purrBuffer){
+    const n=ac.sampleRate*2;purrBuffer=ac.createBuffer(1,n,ac.sampleRate);const samples=purrBuffer.getChannelData(0);let breath=0;
+    for(let k=0;k<n;k++){
+      const t=k/ac.sampleRate,cycle=Math.PI*t,pulse=2*Math.PI*25*t+.42*Math.sin(cycle*2),rumble=pulse*4+.18*Math.sin(cycle);
+      breath=.91*breath+.09*(Math.random()*2-1);
+      const hum=.41*Math.sin(rumble)+.16*Math.sin(rumble*1.5)+.09*Math.sin(rumble*2)+.48*breath;
+      samples[k]=hum*(.52+.38*Math.sin(pulse)+.1*Math.sin(2*pulse))*(.73+.24*Math.sin(cycle))*Math.min(1,k/120,(n-k)/120);
+    }
+  }
+  const src=ac.createBufferSource(),vol=ac.createGain();src.buffer=purrBuffer;src.loop=true;vol.gain.value=0;
+  vol.gain.setTargetAtTime(.24,ac.currentTime,.055);src.connect(vol);vol.connect(sfxGain);src.onended=()=>{src.disconnect();vol.disconnect()};src.start();purrVoice={src,vol};
+}
+function petScene(){
+  if(pane.open||G.mode==='paused')return '';
+  if(G.mode==='title')return 'home';
+  if(opening()&&G.readyT>1.03)return 'start';
+  return G.mode==='clear'&&G.endT>.50&&overlay.classList.contains('hidden')?'finish':'';
+}
+function resetPet(){
+  const old=pet.id;pet.id=null;if(old!==null&&petZone.hasPointerCapture(old))petZone.releasePointerCapture(old);
+  pet.hold=pet.warm=pet.mix=pet.side=pet.down=pet.clock=pet.stroke=pet.still=pet.beats=pet.until=0;pet.active=false;pet.phase='';
+  petZone.hidden=petLayer.hidden=petDone.hidden=true;petHand.style.opacity='0';hushPet();
+  for(let h of petHearts){h.life=-1;h.node.style.display='none'}
+  catHead.position.set(0,1.18,-.73);earL.rotation.z=.22;earR.rotation.z=-.22;
+}
+function isPetting(){return pet.id!==null||pet.hold>0}
+function petShouldWait(){return isPetting()||pet.mix>.16}
+function petPoint(e){
+  const dx=clamp((e.clientX-pet.cx)/pet.r,-1,1),dy=clamp((e.clientY-pet.cy)/pet.r,-1,1);
+  pet.down=dy;pet.side=dx;pet.still=0;
+}
+function startPet(e){
+  if(!petScene()||pet.id!==null||petZone.hidden||grab)return;
+  if(e){
+    if(e.isPrimary===false||e.button!==0)return;
+    e.preventDefault();e.stopPropagation();pet.id=e.pointerId;petPoint(e);
+    try{petZone.setPointerCapture(e.pointerId)}catch(_){}
+  }else{pet.side=pet.down=0}
+  pet.active=true;pet.still=0;pet.clock=0;pet.hold=.84;pet.warm=1.32;pet.until=0;pet.beats=0;
+  playPurr();
+}
+function endPet(e){
+  if(e.pointerId!==pet.id)return;
+  pet.id=null;pet.hold=Math.max(.34,pet.hold);pet.warm=Math.max(.86,pet.warm);
+}
+petZone.addEventListener('pointerdown',startPet);
+petZone.addEventListener('pointermove',e=>{if(e.pointerId!==pet.id)return;e.preventDefault();petPoint(e);pet.hold=Math.max(.34,pet.hold)});
+for(const type of ['pointerup','lostpointercapture','pointercancel'])petZone.addEventListener(type,endPet);
+petZone.addEventListener('contextmenu',e=>e.preventDefault());
+petZone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')e.stopPropagation()});
+petZone.addEventListener('click',e=>{e.preventDefault();if(e.detail===0&&pet.id===null&&pet.hold<.1)startPet(null)});
+window.addEventListener('pointerup',endPet);window.addEventListener('pointercancel',endPet);
+window.addEventListener('blur',resetPet);window.addEventListener('orientationchange',resetPet);
+petDone.addEventListener('click',()=>{if(G.mode==='clear'&&overlay.classList.contains('hidden')){G.endT=5;showClear()}});
+function petTick(dt){
+  if(!pet.active)return;
+  if(!petScene()||pet.phase!==petScene()){resetPet();return}
+  pet.clock+=dt;pet.still+=dt;pet.hold=Math.max(0,pet.hold-dt);pet.warm=Math.max(0,pet.warm-dt);
+  const touching=isPetting();
+  if(touching){pet.warm=Math.max(pet.warm,.52);pet.until-=dt;if(pet.until<=0){
+    const i=pet.beats++,h=petHearts[i%petHearts.length];h.life=0;h.flip=i%2?-1:1;h.size=[1,.74,.69,.91,.73,.53][i%6];
+    h.node.style.display='block';pet.until=REDUCED?.56:i<2?.15:.31;
+  }}else{hushPet()}
+  pet.mix=lerp(pet.mix,touching?1:0,1-Math.exp(-dt*(touching?19:10)));
+  const wave=Math.sin(pet.clock*8.8-.75),rest=sCurve((pet.still-.065)/.18),auto=pet.id===null?.65:.39*rest+.045;
+  const stroke=clamp(pet.side*(pet.id===null?.29:.91)+wave*auto,-1,1);
+  pet.stroke=lerp(pet.stroke,stroke,1-Math.exp(-dt*23));
+  let floating=false;for(let h of petHearts)if(h.life>=0){h.life+=dt;if(h.life>.93){h.life=-1;h.node.style.display='none'}else floating=true}
+  if(!touching&&!floating&&pet.warm<=0&&pet.mix<.005){pet.active=false;pet.mix=pet.stroke=0}
+}
+function petPose(){
+  const joy=Math.max(pet.mix,sCurve(pet.warm/.55)),lean=pet.stroke*joy,soft=REDUCED?.54:1;
+  catHead.position.set(-lean*.082*soft,1.18+joy*(.049+.018*Math.cos(pet.clock*10))*soft,-.73-.032*joy);
+  earL.rotation.z=.22+joy*(.27+.09*pet.stroke);earR.rotation.z=-.22-joy*(.27-.09*pet.stroke);
+  if(joy<.002)return false;
+  catHead.rotation.z+=lean*.29*soft;catHead.rotation.y+=lean*.19*soft;
+  catHead.rotation.x+=joy*(.115+Math.cos(pet.clock*7)*.04)*soft;
+  tailGroup.rotation.z=lerp(tailGroup.rotation.z,.91+.48*Math.sin(pet.clock*8)*soft,joy);
+  earL.rotation.x-=joy*.14;earR.rotation.x-=joy*.14;
+  catTongue.visible=false;
+  if(!G.hop){legs[0].rotation.x=lerp(legs[0].rotation.x,.26+.16*Math.sin(pet.clock*8),joy);legs[1].rotation.x=lerp(legs[1].rotation.x,.26-.16*Math.sin(pet.clock*8),joy)}
+  return joy>.15;
+}
+// Project the animated head, not a fixed rectangle. Head turns, aspect, jumping and lens changes all apply.
+function drawPet(){
+  const phase=petScene();if(!phase){if(pet.phase||pet.active)resetPet();return}
+  pet.phase=phase;const w=innerWidth,h=innerHeight,isHome=phase==='home',done=phase==='finish';
+  camera.updateMatrixWorld();catHead.updateWorldMatrix(true,false);
+  const at=(x,y,z)=>petVec.set(x,y,z).applyMatrix4(catHead.matrixWorld).project(camera);
+  at(0,.04,-.15);const x=(1+petVec.x)*w/2,y=(1-petVec.y)*h/2;
+  at(.57,.04,-.15);const r=clamp(Math.abs((1+petVec.x)*w/2-x),22,Math.min(w*.27,h*.23));
+  at(0,.547,-.19);const top=(1-petVec.y)*h/2,mid=(1+petVec.x)*w/2;
+  pet.cx=x;pet.cy=y;pet.r=r;
+  petZone.hidden=petLayer.hidden=false;petDone.hidden=!done||G.endT<3.05;
+  const box=Math.round(2.42*r+14);petZone.style.width=petZone.style.height=box+'px';
+  petZone.style.transform='translate3d('+Math.round(x-box*.5)+'px,'+Math.round(y-box*.68)+'px,0)';
+  const showPet=pet.warm>.045||pet.mix>.09,land=h<540&&w>h;
+  const hintY=isHome?top-r*.63-26:done?h*(land?.877:.828):h*(land?.895:.865);
+  const compact=isHome&&((w<=h&&h<786)||(w>h&&h<690)||hintY<(w<=h?88:146));
+  const hideTip=compact?showPet||x-r<88:!isHome&&!done&&G.readyT<1.17;
+  petHint.classList.toggle('beside',compact);
+  petHint.hidden=hideTip;petHint.classList.toggle('above',isHome);petHint.classList.toggle('love',showPet);
+  if(!hideTip){
+    setHudText(petWords,showPet?'고르릉, 더 해 줘!':compact?'쓰담쓰담':'머리를 쓰다듬어 주세요');
+    const ax=compact?Math.max(46,x-r-62):clamp(isHome?x:w/2,85,w-85),ay=compact?y-.59*r:hintY;
+    petHint.style.transform='translate3d('+Math.round(ax)+'px,'+Math.round(ay)+'px,0) translate(-50%,-50%)';
+  }
+  petHand.style.opacity=String(clamp(pet.mix*1.38,0,1));
+  if(!pet.active)return;
+  const scale=clamp(r/101,.51,1.4),stroke=pet.stroke*(REDUCED?.58:1);
+  const dx=stroke*r*.49,dy=(stroke*stroke*.145+.056+pet.down*.046)*r-(1-pet.mix)*r*.31;
+  const handX=clamp(mid+dx,44*scale,w-115*scale),handY=Math.max(78*scale,top+dy);
+  petHand.style.transform='translate3d('+handX+'px,'+handY+'px,0) rotate('+(stroke*9-3)+'deg) scale('+scale+') translate(-47px,-91px)';
+  for(let j=0;j<petHearts.length;j++){
+    const bubble=petHearts[j];if(bubble.life<0)continue;const v=bubble.life/.93;
+    const k=clamp(r/66,.61,1.52)*bubble.size*(.57+.43*sCurve(v/.18));
+    const px=clamp(x-bubble.flip*r*(1.14+.22*Math.sin(v*3+j*.78)),18,w-18),py=top+r*(.63-(REDUCED?.29:1.46)*v)-10;
+    bubble.node.style.opacity=String(1-sCurve((v-.54)/.46));bubble.node.style.transform='translate3d('+px+'px,'+py+'px,0) rotate('+(bubble.flip*(v*23-11))+'deg) scale('+k+') translate(-15px,-15px)';
+  }
+}
+
 function resetAct(){
+  resetPet();
   G.firstLook=false;G.lookDir=0;G.lookHold=0;G.turn=0;G.neck=0;G.hop=0;G.tilt=0;G.prance=0;G.nextBeat=0;
   catHead.rotation.set(0,0,0);for(let leg of legs)leg.rotation.z=0;podium.hidden=true;
 }
@@ -2591,7 +2776,11 @@ function startParty(){
   $('podiumText').textContent=G.stage===STAGES.length-1?'전 코스 완주!':'스테이지 '+(G.stage+1)+' 완주!';
 }
 function partyStep(dt){
-  const before=G.endT;G.endT+=dt;const t=G.endT,a=G.arrival;
+  const before=G.endT;
+  // Let the current hop land before waiting for the finger, then finish the remaining cheers.
+  const landing=G.endT<.69?G.endT>=.62:G.endT>=3.02||((G.endT-.69)/.59)%1>.87;
+  if(!landing||!petShouldWait())G.endT+=dt;
+  const t=G.endT,a=G.arrival;
   let u=clamp(t/.62,0,1),ease=sCurve(u);
   G.catZ=a.z-1.58*(1-(1-u)**3);G.catX=a.x*(1-ease);G.catY=a.y*(1-ease)+4*u*(1-u)*(REDUCED?.18:.50);
   G.hop=G.tilt=G.prance=0;
@@ -2612,7 +2801,7 @@ function partyStep(dt){
       for(let side of [-1,1])if(!direction||side===direction)burst(side*(width+.35),1.15,G.catZ-.85,[0xffd450,0x74ffde,0xff6e76,0x6aaeff,0xff83cd],beat===3?26:15,5);
     }
   }
-  if(t>3.34&&overlay.classList.contains('hidden'))showClear();
+  if(t>4.73&&overlay.classList.contains('hidden'))showClear();
 }
 function animateCat(dt,sliding){
   const party=G.mode==='clear',running=G.mode==='playing'&&G.readyT<=0;
@@ -2673,7 +2862,7 @@ function animateCat(dt,sliding){
   catTongue.position.set(0,party?-.183:-.18,party?-.733:-.65);
   if(opening())tailGroup.rotation.z=lerp(tailGroup.rotation.z,1.03+.20*Math.sin(time*6),start);
   if(G.mode==='title')tailGroup.rotation.z=.88+.19*Math.sin(time*3.4);
-  const smiling=party&&G.hop>.55&&(G.nextBeat===4||G.nextBeat===1);
+  const smiling=petPose()||(party&&G.hop>.55&&(G.nextBeat===4||G.nextBeat===1));
   smileEyes.visible=smiling;for(const eye of catEyes){eye.visible=!smiling&&(eye.isGroup?data.coat===0:data.coat!==0);if(eye.userData.glint)eye.userData.glint.visible=eye.visible}
 }
 
@@ -2852,7 +3041,7 @@ function poseAndCamera(dt){
   sunHalo.position.copy(sunDisc.position);
   sunDisc.lookAt(camera.position);
   catLight.position.set(G.catX,2.6,G.catZ+1.2);
-  if(STAGES[G.stage].dark) catLight.intensity=(G.mode==="clear"||opening())?0:13+Math.sin(t*7)*1.5+(G.boostT>0?8:0);extraPose(dt);
+  if(STAGES[G.stage].dark) catLight.intensity=(G.mode==="clear"||opening())?0:13+Math.sin(t*7)*1.5+(G.boostT>0?8:0);extraPose(dt);drawPet();
 }
 
 /* ================= Main loop (fixed step) ================= */
@@ -3272,7 +3461,7 @@ function sceneryBuild(idx){
 
 var checkpoint=null,usedLife=false,earned=false,prizeAtHalf=false,liveCue=null;
 var ring3d=new THREE.Mesh(new THREE.RingGeometry(.69,.76,32),new THREE.MeshBasicMaterial({color:0x26f5cb,transparent:true,opacity:.85,depthWrite:false,side:THREE.DoubleSide}));ring3d.rotation.x=-Math.PI/2;ring3d.visible=false;scene.add(ring3d);
-function clearFeedback(){stopGrab(true);clearTimeout(hintTimer);hintEl.classList.remove('show');popupsEl.textContent='';liveCue=null;document.body.classList.remove('prompting');$('flash').style.opacity='0';countdownEl.classList.remove('show');}
+function clearFeedback(){resetPet();stopGrab(true);clearTimeout(hintTimer);hintEl.classList.remove('show');popupsEl.textContent='';liveCue=null;document.body.classList.remove('prompting');$('flash').style.opacity='0';countdownEl.classList.remove('show');}
 function rememberHalf(){
   if(G.diff==='hard'){SFX.halfway();showHint('절반 통과 · 마지막까지 집중!',1100);return}
   let fields='lane catX catZ fish passed boostCharges itemsCollected score comboMax magnetT shield boostT boostMax'.split(' ');
@@ -3352,7 +3541,7 @@ var last=performance.now(), acc=0;
 function frame(now){
   requestAnimationFrame(frame);
   try{
-    if(G.mode==='title' && now-last<32)return;var dt=Math.min(0.1,(now-last)/1000);last=now;
+    if(G.mode==='title'&&!pet.active&&now-last<32)return;var dt=Math.min(0.1,(now-last)/1000);last=now;
     if(G.mode!=="paused"){
       acc+=dt;
       var stepDt=1/60, n=0;
