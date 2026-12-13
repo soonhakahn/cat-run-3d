@@ -1,0 +1,25 @@
+{
+  "name": "러시안블루 고양이 장애물 넘기 3D",
+  "short_name": "러시안블루",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbb13d",
+  "theme_color": "#12394a",
+  "icons": [
+    {
+      "src": "./blue-192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "./blue-512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}
